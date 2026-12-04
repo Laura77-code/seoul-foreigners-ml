@@ -4,11 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seoul-foreigners-ml"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open-source machine learning analysis of life satisfaction among foreign residents in Seoul."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
+
+[project.scripts]
+seoul-survey-benchmark = "seoul_foreigners_ml.oss_benchmark:main"
+seoul-survey-report = "seoul_foreigners_ml.oss_report:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
