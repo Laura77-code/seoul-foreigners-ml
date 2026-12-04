@@ -30,3 +30,4 @@ jobs:
           pytest -q
           python scripts/verify_release.py
           seoul-survey-report --output build/demo
+          python scripts/build_readme_figures.py --output build/readme
