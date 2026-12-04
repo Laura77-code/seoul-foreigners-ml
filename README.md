@@ -1,6 +1,6 @@
 # Life satisfaction among foreign residents in Seoul
 
-[![CI](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml/badge.svg)](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml)
+[![CI](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml/badge.svg?branch=oss%2Fvalidated-benchmark)](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml)
 [![MIT code license](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 
 An open-source Python toolkit for comparing life-satisfaction models, auditing survey features and investigating errors in the smaller satisfaction group.
@@ -15,7 +15,7 @@ The figure compares the fixed integrated model with the complete selection proce
 
 The aggregate report is included. Download or clone the repository and open report/oss_demo/index.html in a browser. GitHub's file viewer shows its HTML source. To regenerate the demo, run:
 
-    git clone https://github.com/Laura77-code/seoul-foreigners-ml.git
+    git clone --branch oss/validated-benchmark https://github.com/Laura77-code/seoul-foreigners-ml.git
     cd seoul-foreigners-ml
     python -m venv .venv
     # Windows PowerShell
@@ -61,6 +61,8 @@ There are 1,638 high and 862 lower responses overall. The fixed 500-person test 
 | Shared controls | 5, counted once | Nationality, visa/residence status, sex as recorded, age, logged stay |
 
 Total: 9 + 9 + 18 + 5 = **41 original modeling inputs**. One-hot encoding and missingness indicators increase the processed matrix width. See [the exact feature lists](src/seoul_foreigners_ml/feature_sets.py).
+
+The themes organize different parts of settling in: communication and social connection; material and housing conditions; and health, daily difficulties and discrimination. We chose the survey items by their codebook meaning, before the OSS comparison, rather than selecting the questions with the best test scores. Shared controls make the comparisons use the same background information. These themes are research groupings, not clusters learned from the data, and the survey alone cannot establish that they are the only relevant domains.
 
 We exclude identifiers, Q11 and its derived label, survey weights as predictors and Q4/Q10/Q14 satisfaction-adjacent items. Feature scope follows the codebook and research themes.
 
@@ -134,6 +136,19 @@ The outer scores are internal validation of this specified selection procedure. 
 - Threshold tuning compares 51 score cutoffs using training CV macro-F1.
 
 The full procedure is in [oss_benchmark.py](src/seoul_foreigners_ml/oss_benchmark.py). Any broader search should retain the separation between fitting, selection and outer evaluation.
+
+### Why these models?
+
+| Model | Plain-English explanation and role |
+| --- | --- |
+| Dummy baseline | Ignores the inputs: predict the training mean score or the most frequent group. It shows what a model achieves without survey-feature information. |
+| Ridge regression | Predicts a score using a weighted sum of encoded inputs, with a penalty that limits large coefficients. It is a regularized linear comparator. |
+| Logistic regression | Uses a weighted sum to estimate the probability of the high group. Its name includes regression, but its task here is classification. |
+| RBF-SVR / RBF-SVC | Learn nonlinear patterns through a radial-basis-function kernel. SVR predicts a score; SVC separates the two known groups. C controls the penalty for fitting errors, while gamma controls the locality of the kernel. |
+| Histogram gradient boosting | Builds small decision trees sequentially to correct remaining prediction errors. It provides a nonlinear regression alternative to SVR. |
+| Random Forest | Averages many randomized trees. It is part of the original notebook benchmark; the bounded OSS parameter search uses the alternatives listed above. |
+
+The classification labels come directly from known Q11 answers, so this is supervised learning. The confusion matrix compares predictions with those known labels; no clustering creates the groups. Regression uses all score differences, while classification uses only whether the score crosses eight. A variable can help predict differences within a group without helping to separate the two groups, which is why their results and feature importances can differ.
 
 ## What each family adds beyond controls
 
