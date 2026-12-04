@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seoul Survey · Validation report</title>
+<style>
+body{font:17px/1.6 system-ui,sans-serif;color:#203247;background:#f4f7f9;margin:0}
+main{max-width:1100px;margin:auto;padding:40px 24px}h1{font-size:36px;line-height:1.2}
+h2{margin-top:40px}img{width:100%;height:auto;background:white;border-radius:8px}
+table{border-collapse:collapse;width:100%;background:white}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #d9e2e8}
+td{text-align:right}pre{white-space:pre-wrap;background:#e6eef1;padding:20px}
+p{max-width:85ch}.note{border-left:4px solid #0f766e;padding-left:16px}
+</style><main><h1>Life satisfaction among foreign residents in Seoul</h1>
+<p>Compare a fixed benchmark with a model-selection procedure tested using nested cross-validation.
+This report runs entirely from saved aggregate results.</p>
+<h2>Does model selection improve validation performance?</h2>
+<img src="validation.png" alt="Fixed versus selected model procedures on nested validation RMSE, macro-F1 and lower recall">
+<p>Error bars show fold standard deviations. They describe variation across folds and provide no significance test.</p>
+<h2>What happens to the actual test errors?</h2>
+<p class="note">These 500 test respondents were inspected in earlier development.
+Scores are an exploratory comparison. No fresh independent sample has been evaluated.</p>
+<table><tr><th>Metric</th><th>Fixed benchmark</th><th>Selected procedure</th></tr><tr><th>Regression RMSE (lower is better)</th><td>0.996</td><td>0.993</td></tr><tr><th>Regression MAE (lower is better)</th><td>0.706</td><td>0.705</td></tr><tr><th>Regression R² (higher is better)</th><td>0.235</td><td>0.240</td></tr><tr><th>Classification macro-F1 (higher is better)</th><td>0.678</td><td>0.696</td></tr><tr><th>Lower-group recall (higher is better)</th><td>0.453</td><td>0.686</td></tr><tr><th>Lower-group precision (higher is better)</th><td>0.672</td><td>0.570</td></tr><tr><th>Classification accuracy (higher is better)</th><td>0.736</td><td>0.714</td></tr><tr><th>Classification ROC-AUC (higher is better)</th><td>0.751</td><td>0.753</td></tr></table>
+<img src="confusion.png" alt="Confusion matrices for the fixed and selected classifiers">
+<h2>What does each feature family add beyond background controls?</h2>
+<p>These comparisons use fixed RBF-SVR for regression and fixed balanced logistic regression for classification.
+Each family includes the same five controls and uses the same training folds.
+The estimates answer a different question from selecting a separate algorithm for every family.</p>
+<table><tr><th>Input family</th><th>Input count</th><th>CV RMSE</th><th>CV macro-F1</th></tr><tr><th>Controls</th><td>5</td><td>1.106</td><td>0.559</td></tr><tr><th>Language</th><td>14</td><td>1.002</td><td>0.633</td></tr><tr><th>Economic</th><td>14</td><td>1.035</td><td>0.608</td></tr><tr><th>Health</th><td>23</td><td>1.009</td><td>0.614</td></tr><tr><th>Integrated</th><td>41</td><td>0.950</td><td>0.655</td></tr></table>
+<h2>How was the procedure evaluated?</h2>
+<p>For each outer fold, inner validation selects model settings. Classification also chooses a score
+threshold using only that outer fold's fitting sample. The untouched outer validation rows evaluate
+the complete procedure. The final choices are refit on the 2,000 training respondents.</p>
+<h2>Selected configurations</h2><pre>{
+  &quot;regression&quot;: {
+    &quot;estimator&quot;: &quot;HistGradientBoostingRegressor&quot;,
+    &quot;parameters&quot;: {
+      &quot;model__l2_regularization&quot;: 1.0,
+      &quot;model__max_leaf_nodes&quot;: 15
+    },
+    &quot;inner_selection_score&quot;: -0.9509228969685829
+  },
+  &quot;classification&quot;: {
+    &quot;estimator&quot;: &quot;SVC&quot;,
+    &quot;parameters&quot;: {
+      &quot;model__C&quot;: 1.0,
+      &quot;model__class_weight&quot;: &quot;balanced&quot;,
+      &quot;model__gamma&quot;: &quot;scale&quot;
+    },
+    &quot;inner_selection_score&quot;: 0.693660478984183,
+    &quot;threshold&quot;: -0.04167558109060865
+  }
+}</pre>
+<p>Interpretation · These are associations in self-reported survey responses.
+A score below eight is a project label. Individual assistance decisions require stronger evidence.
+See the repository README for data access, references, contribution history and code license.</p></main></html>

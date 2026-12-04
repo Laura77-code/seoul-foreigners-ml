@@ -2,7 +2,7 @@
 
 **Course:** Machine Learning — Team Final Project
 **Dataset:** 2025 Seoul Survey, foreign-resident questionnaire (2,500 respondents)
-**Status:** Reproducible corrected benchmark; team contribution statements and instructor dataset approval pending
+**Status:** Archived Machine Learning course benchmark report. For the completed OSS extension, results, demo and submission instructions, see [README](../README.md). Course-specific instructions below refer to the earlier assignment.
 **Prepared:** November 2026
 
 ## Abstract
@@ -76,14 +76,9 @@ The evidence supports retaining interpretable linear/logistic models and RBF-SVM
 
 The project demonstrates a reproducible approach to questionnaire-driven ML: semantics-aware preprocessing, shared folds and models, honest handling of naive baselines, and separate thematic and integrated analysis. Language/integration variables are most predictive individually in this sample, and integration improves CV summary scores for both tasks. Nevertheless, the integrated regression test score remains similar to language alone, and none of these findings establishes causal effects or generalizes automatically beyond the 2025 respondent sample.
 
-## 9. Individual Member Contributions — REQUIRED BEFORE SUBMISSION
+## 9. Recorded team contributions
 
-**Replace these placeholders with four team-approved statements and corresponding commit/PR references. Do not invent contributions.**
-
-- **Member A — Language & Integration:** [Name], [EDA], [models], [findings], [PR(s) / commits].
-- **Member B — Economic & Living:** [Name], [survey codebook review], [EDA], [models], [findings], [PR(s) / commits].
-- **Member C — Health & Discrimination:** [Name], [Q6/Q24 review], [models], [interpretation], [PR(s) / commits].
-- **Member D — Integration, QA, and Report:** [Name], [preprocessing audit], [global model], [CI/test/docs], [PR(s) / commits].
+The team has three members. Git history records Laura / Mopa's preprocessing, shared experiments and integration (`9ff8363`, `8b716b2`, `98c214a`), Tien / 24102628DuongThuyTien's language analysis (`9fcd532`, `b6bf775`), and Akari / akare02's economic analysis (`d5e61c3`). These statements describe recorded commits; see README for the current OSS contribution and assistance disclosures.
 
 ## References
 

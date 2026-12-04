@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "oss/**"]
   pull_request:
     branches: ["main"]
 
@@ -23,9 +23,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
-          pip install -e .
+          pip install .
 
       - name: Run tests
         run: |
           pytest -q
           python scripts/verify_release.py
+          seoul-survey-report --output build/demo

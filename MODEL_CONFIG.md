@@ -2,6 +2,8 @@
 
 All 02–05 notebooks share these settings; model tuning, class weighting, and alternative thresholds must be separate training-only exploratory studies.
 
+The OSS extension implements such a separate study in `src/seoul_foreigners_ml/oss_benchmark.py`. It evaluates parameter selection and threshold tuning with five outer folds and three inner folds. See the repository README and `report/oss_benchmark.json` for the executed configuration and results. The table below continues to specify the original fixed benchmark.
+
 ```python
 RANDOM_STATE = 42
 CV_FOLDS = 5

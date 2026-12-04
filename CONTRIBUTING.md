@@ -9,7 +9,7 @@ We welcome documented, reproducible improvements to this educational research co
 3. Create a task-focused branch: `git switch -c feature/<topic>`.
 4. Change only the relevant analysis/code/files. Keep `Q11`/`high_satisfaction`, shared IDs, 5-fold training CV, and model-selection criteria unchanged unless a formal methodology change is documented.
 5. Run `python -m pytest -q` and `python scripts/verify_release.py --with-data` (when local data available).
-6. Run affected notebooks top to bottom, save outputs, regenerate aggregate CSVs, and update `findings/NN_*.md` with evidence.
+6. Run affected notebooks top to bottom locally, regenerate aggregate CSVs, and update `findings/NN_*.md` with evidence. Clear execution outputs before publication to avoid sharing respondent previews. For the OSS extension, run `seoul-survey-report` to check the public demo; fitting requires local private data.
 7. Open a Pull Request, describe the change, scientific rationale, before/after tests, affected outputs, and potential data-leakage risks.
 8. Obtain peer review; merge into `main` only once checks pass.
 
