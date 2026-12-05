@@ -8,7 +8,10 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,7 +26,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
-          pip install .
+          pip install --no-deps .
+          pip check
 
       - name: Run tests
         run: |
@@ -31,3 +35,4 @@ jobs:
           python scripts/verify_release.py
           seoul-survey-report --output build/demo
           python scripts/build_readme_figures.py --output build/readme
+          seoul-survey-audit-report --output build/audit

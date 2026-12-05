@@ -4,7 +4,7 @@ set -e
 echo "== Seoul Foreigners ML setup =="
 
 if ! command -v python >/dev/null 2>&1; then
-  echo "Python was not found. Install Python 3.10+ and try again."
+  echo "Python was not found. Install Python 3.12 and try again."
   exit 1
 fi
 

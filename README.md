@@ -1,6 +1,6 @@
 # Life satisfaction among foreign residents in Seoul
 
-[![CI](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml/badge.svg?branch=oss%2Fvalidated-benchmark)](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml)
+[![CI](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml)
 [![MIT code license](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 
 **What actually makes someone feel satisfied with life in a foreign country: language, financial stability, feeling accepted, or a combination?**
@@ -27,7 +27,7 @@ The current integrated classifier achieves **0.690 mean outer-validation macro-F
 12. [Results: what each theme contributes](#12-results-what-each-theme-contributes)
 13. [Results: integrated regression](#13-results-integrated-regression)
 14. [Results: integrated classification](#14-results-integrated-classification)
-15. [Feature interpretation and the limits of importance](#15-feature-interpretation-and-the-limits-of-importance)
+15. [Current-model variables, errors and the professor's question](#15-current-model-variables-errors-and-the-professors-question)
 16. [Answering our research questions](#16-answering-our-research-questions)
 17. [Limitations and next steps](#17-limitations-and-next-steps)
 18. [Run the software and reproduce the study](#18-run-the-software-and-reproduce-the-study)
@@ -171,7 +171,9 @@ The integrated model uses **9 + 9 + 18 + 5 = 41 inputs**. The controls are inclu
 | Health/discrimination | `Q6_1`–`Q6_12` | Ordered daily-difficulty items |
 | Health/discrimination | `Q24_1`–`Q24_5` | Ordered discrimination items |
 
-The integrated inventory contains **9 nominal, 27 ordinal and 5 numeric inputs**. One-hot encoding and missingness indicators make the transformed matrix wider than 41 columns. Its width depends on the fitting data. The executable definitions are in [feature_sets.py](src/seoul_foreigners_ml/feature_sets.py).
+The integrated inventory contains **9 nominal, 27 ordinal and 5 numeric inputs**. One-hot encoding and missingness indicators make the transformed matrix wider than 41 columns. Its width depends on the fitting data. The executable definitions are in [feature_sets.py](src/seoul_foreigners_ml/feature_sets.py). The [current interpretation report](report/CURRENT_MODEL_INTERPRETATION.md) names all 41 inputs in English alongside their exact codes and measured importances.
+
+The codebook's valid directions differ: higher Q15 means better self-rated health, while higher Q6 and Q24 ratings mean greater difficulty and discrimination. We retain their valid original ordering; standardization does not reverse a scale. The themes can overlap conceptually: for example, Q6_1 is language difficulty, grouped with the other daily-difficulty items rather than treated as an independent domain.
 
 ### Why not use all 157 columns?
 
@@ -470,29 +472,101 @@ The model can identify a substantial share of lower-satisfaction answers, but it
 
 The original fixed integrated SVC detected only 78 of 172 lower cases. The current pipeline detects 118, but its false lower predictions also rise from 38 to 89. Its test ROC-AUC is almost unchanged, about 0.751 versus 0.753. This supports a better balance at the chosen operating point, rather than a large increase in underlying ranking ability. The comparison is preserved in the [diagnostic report](report/oss_demo/index.html).
 
-## 15. Feature interpretation and the limits of importance
+## 15. Current-model variables, errors and the professor's question
 
-The original thematic and integrated notebooks use **permutation importance** to inspect fitted model reliance:
+<!-- CURRENT-MODEL-AUDIT:START -->
 
-1. Split the original training respondents into a separate 80/20 fitting/validation subset.
-2. Refit the selected fixed-benchmark pipeline using the fitting subset.
-3. Evaluate it on the validation subset.
-4. Shuffle one original feature across validation rows, breaking its connection with the target.
-5. Re-evaluate, repeat the shuffle five times and summarize the score change.
+### Current-configuration permutation importance
 
-Regression importance is the increase in RMSE; classification importance is the decrease in **macro-F1**. A larger deterioration suggests greater reliance on that feature for that fitted model and validation sample. Small or negative measured importances can occur due to sampling variability, redundancy or lack of useful reliance.
+We froze the saved final model settings and the SVC decision cutoff. For interpretation only, we refit each estimator on **1,600 original training respondents** and shuffled each of the **41 original inputs 20 times** on the same **400 training-validation respondents**. All columns derived from an original input are transformed together by the pipeline.
 
-The earlier fixed-benchmark analysis highlighted self-rated health, belonging, language ability and housing information among the signals used by models. Those rankings belong to those fitted benchmark pipelines. **They have not been recomputed for the current histogram gradient boosting regressor and threshold-tuned classifier**, so we do not present an old ranking as current feature importance.
+**This is conditional exploratory interpretation.** The 400 rows are excluded from fitting these interpretation estimators, but they had already contributed to the earlier selection of settings and cutoff using all 2,000 training rows. These scores are not independent generalization estimates. The interpreted models are refits of the current configurations, rather than the identical fitted objects used for the final 500-person predictions. No test respondent enters permutation importance, and no variables were selected or dropped from these rankings.
 
-The current direct evidence for our first research question is the matched-fold feature-family study in Section 12. It measures predictive information at the domain level. A final-model permutation audit, repeated for stability and correlated inputs, is a separate next step.
+For regression, positive importance is an **increase in RMSE** after shuffling. For classification, it is a **decrease in macro-F1**, with the saved cutoff held fixed. Shuffle SD describes variability between permutations, not a confidence interval or statistical significance. Correlated predictors can share information and reduce each other's measured importance.
 
-Permutation importance is not a causal effect, and a kernel SVC does not provide one simple coefficient per original input. A correlated feature may look unimportant because another input supplies similar information. Predictive reliance alone cannot identify a policy intervention.
+We shuffle the original column before preprocessing, including its missing entries. The score therefore combines reliance on the answer and its missingness pattern; it does not isolate the effect of a numeric rating. For example, childcare non-applicability can carry information without proving that childcare itself causes satisfaction. The English labels below were checked against the workbook codebook.
+
+**Regression: largest mean increases in RMSE**
+
+| Feature | Mean importance | Shuffle SD |
+| --- | ---: | ---: |
+| Self-rated health (Q15) (`Q15`) | 0.0512 | 0.0135 |
+| Korean proficiency composite (`korean_proficiency_10`) | 0.0306 | 0.0102 |
+| Belonging to Seoul (Q20_2) (`Q20_2`) | 0.0268 | 0.0093 |
+| Childcare/education difficulty (Q6_2) (`Q6_2`) | 0.0199 | 0.0052 |
+| Neighborhood belonging (Q20_3) (`Q20_3`) | 0.0196 | 0.0051 |
+
+**Classification: largest mean decreases in macro-F1**
+
+| Feature | Mean importance | Shuffle SD |
+| --- | ---: | ---: |
+| Self-rated health (Q15) (`Q15`) | 0.0183 | 0.0116 |
+| Belonging to Seoul (Q20_2) (`Q20_2`) | 0.0151 | 0.0112 |
+| Discrimination at public institutions (Q24_3) (`Q24_3`) | 0.0123 | 0.0050 |
+| Neighborhood belonging (Q20_3) (`Q20_3`) | 0.0110 | 0.0082 |
+| Access to economic opportunities (Q6_6) (`Q6_6`) | 0.0105 | 0.0101 |
+
+![Permutation importance of the current configurations](report/oss_demo/current_importance.png)
+
+### Professor's question: why are regression and classification different in the conclusion?
+
+**Short answer to say aloud:**
+
+> Regression predicts the full satisfaction score, while classification separates scores below eight from scores of eight or higher. A variable can help with exact scores without helping as much at that boundary. We also use different models and metrics, so their importance rankings can differ without contradicting each other. Neither ranking proves causation.
+
+**Answer connected to our current results:**
+
+> The rankings can differ because the models answer different questions. Regression predicts the full Q11 score from zero to ten, while classification predicts whether Q11 is at least eight. A feature can help predict differences within one group without helping to separate the groups at that cutoff. We also use different estimators and importance metrics: histogram gradient boosting with an increase in RMSE, and a thresholded RBF-SVC with a decrease in macro-F1. In the current training-subset audit, Self-rated health (Q15) actually ranks first in both tasks: shuffling it increases RMSE by 0.051 and decreases macro-F1 by 0.018, on average. Rankings below it differ. These rankings describe reliance of the refitted current configurations, not causal effects or contradictory conclusions. Their magnitudes cannot be compared directly across the two metrics.
+
+The health-versus-Seoul-belonging example in the original ML slide described the earlier fixed benchmark. It should not be reused as the current ranking. Here health has the highest mean importance in both tasks, while Seoul belonging ranks second in classification. The small classification gap between health and belonging, relative to shuffle variability, does not establish a definitive ordering. Rankings may differ; they do not have to have different first-place variables.
+
+For a simple example, distinguishing scores eight and nine can help regression without changing the high class. Distinguishing seven and eight affects the class boundary. The Q11 label cutoff of eight and the classifier's decision-score cutoff are separate concepts. A high importance does not show whether higher feature values increase or decrease satisfaction; it shows the loss of predictive performance when information is disrupted.
+
+An example from our actual aggregate results: among the 21 test respondents who answered ten, the regressor's mean prediction was 8.344 and its MAE was 1.656 points. The separately trained classifier still correctly recognized 19 of them as high satisfaction (90.5%). Predicting the exact score and identifying the group can therefore lead to different assessments of the same respondents. Our classifier does not obtain its predictions by thresholding the regression predictions.
+
+### Where the current models make mistakes
+
+We refit the frozen final configurations on all **2,000 training respondents** and verified that their test metrics reproduce the saved experiment to an absolute tolerance of **1e-8**, including the exact **118 / 54 / 89 / 239** confusion counts. We then summarized predictions using predeclared Q11 bands. No new search was performed. Group metrics are suppressed when n < 10; no individual predictions or identifiers are published.
+
+**Classification errors by actual score**
+
+| Actual Q11 | n | Actual group | Correct / wrong group | Correct-group rate |
+| --- | ---: | --- | ---: | ---: |
+| 0-6 | 58 | Lower | 43 / 15 | 74.1% |
+| 7 | 114 | Lower | 75 / 39 | 65.8% |
+| 8 | 217 | High | 145 / 72 | 66.8% |
+| 9 | 90 | High | 75 / 15 | 83.3% |
+| 10 | 21 | High | 19 / 2 | 90.5% |
+
+For Q11 below eight, the correct-group rate is lower recall within that band. For scores eight and above, it is high recall within the band. It is not precision, which would group respondents by their predicted label.
+
+**Regression error and direction by actual score**
+
+| Actual Q11 | n | MAE | RMSE | Mean prediction error |
+| --- | ---: | ---: | ---: | ---: |
+| 0-6 | 58 | 1.515 | 1.911 | +1.495 |
+| 7 | 114 | 0.591 | 0.702 | +0.459 |
+| 8 | 217 | 0.380 | 0.520 | -0.186 |
+| 9 | 90 | 0.887 | 1.056 | -0.821 |
+| 10 | 21 | 1.656 | 1.767 | -1.656 |
+
+Of the 54 missed lower responses, 39 have Q11=7, immediately below the label cutoff. Of the 89 false lower alerts, 72 have Q11=8, immediately above the cutoff. The largest group-level regression MAE is 1.656 points for Q11=10 (n=21). Counts depend on group size, so compare the rates as well. Positive mean prediction error means overestimation; negative means underestimation. These are descriptive results on a reused test set and did not trigger any model or cutoff changes.
+
+![Current-model errors by actual satisfaction score](report/oss_demo/current_errors.png)
+
+The numerical execution record is [current_model_audit.json](report/current_model_audit.json). The [complete interpretation report](report/CURRENT_MODEL_INTERPRETATION.md) includes all 41 feature rankings and the audit protocol. The [local HTML version](report/oss_demo/current_model_audit.html) runs from aggregate evidence without respondent data.
+
+<!-- CURRENT-MODEL-AUDIT:END -->
 
 ## 16. Answering our research questions
 
 **Which measured circumstances provide useful information?** In the matched-fold comparisons, each theme predicts better than the common-controls-only model. Language and integration is the strongest individual family under the specified algorithms, while combining social, material and health-related information performs best among those input sets. This suggests that satisfaction is connected to several measured aspects of settling in; the evidence does not isolate causes or establish a universal ranking of life domains.
 
+At the individual-input level, self-rated health has the largest mean importance in both current-configuration refits. Korean proficiency is second in regression, and Seoul belonging is second in classification. These are conditional rankings with shuffle variability, not immutable weights or causal priorities. A domain-level comparison and an individual-feature permutation audit answer different questions.
+
 **How accurately can we predict satisfaction?** The final regressor obtains test MAE of 0.705 points and R² of 0.240. The classifier obtains test macro-F1 of 0.696 and lower recall of 68.6%, while producing 89 false lower predictions and missing 54 lower responses. The models capture useful patterns but leave substantial individual uncertainty. These test findings remain exploratory because the sample was previously inspected.
+
+The error audit explains this uncertainty more precisely: 111 of the 143 classification mistakes occur at Q11=7 or Q11=8, although these are also common scores. Regression overestimates the 0–6 band by 1.495 points on average and underestimates scores of ten by 1.656 points. This is consistent with predictions being drawn toward the common middle/high scores. The classifier can correctly identify a high group even when the regressor cannot recover its exact score.
 
 Returning to our opening question, the most defensible conclusion is that **multiple aspects of settling in provide complementary predictive information**. This survey and these models do not show that a single factor determines satisfaction. A complete research result includes both the patterns we can predict and the people our models still misclassify.
 
@@ -506,7 +580,7 @@ Returning to our opening question, the most defensible conclusion is that **mult
 | Conditional missingness and imputation | A missing answer may reflect eligibility, response behavior or another mechanism. | Compare justified missingness/encoding strategies within training validation. |
 | Operational group cutoff | Seven and eight differ by one point but fall into different classes. | Study alternative definitions using a predeclared sensitivity protocol. |
 | Unweighted evaluation | Sample metrics do not establish population prevalence or population-representative effects. | Investigate appropriate survey-weight-aware evaluation. |
-| Correlated inputs and limited attribution | Domain contributions do not identify unique individual-feature or causal effects. | Recompute current-model interpretation and check stability. |
+| Correlated inputs and limited attribution | Current-configuration permutation importance describes conditional reliance, not unique causal effects. | Repeat interpretation across samples and examine correlated inputs together. |
 | No subgroup fairness audit | Overall scores can hide errors for particular groups. | Evaluate subgroup errors with adequate sample sizes and privacy safeguards. |
 
 We used class weighting and threshold tuning to address the smaller group's errors, and a controls-only comparison to investigate added value. Independent validation is still outstanding. We make no statistical-significance claim from small score gaps or fold standard deviations.
@@ -515,10 +589,10 @@ We used class weighting and threshold tuning to address the smaller group's erro
 
 ### A. View the included results without respondent data
 
-Clone the published OSS branch and open [report/oss_demo/index.html](report/oss_demo/index.html) locally in a browser. GitHub's file viewer displays HTML source rather than running the page. The report and its images must stay together.
+Clone the repository and open the [current-model variables and errors report](report/oss_demo/current_model_audit.html) locally in a browser. The [diagnostic model-comparison report](report/oss_demo/index.html) is also included. GitHub's file viewer displays HTML source rather than running these pages. Keep each report and its images together.
 
 ```bash
-git clone --branch oss/validated-benchmark https://github.com/Laura77-code/seoul-foreigners-ml.git
+git clone https://github.com/Laura77-code/seoul-foreigners-ml.git
 cd seoul-foreigners-ml
 ```
 
@@ -526,7 +600,7 @@ The figures and aggregate JSON are included. Viewing them requires no private wo
 
 ### B. Set up Python and regenerate the reports
 
-Python 3.12 is the CI-tested environment. Create a virtual environment:
+Use **Python 3.12**. The numerical stack matches the saved fitting experiment: NumPy 1.26.4, pandas 2.2.3, SciPy 1.17.1 and scikit-learn 1.8.0. [requirements-lock.txt](requirements-lock.txt) pins all runtime/test dependencies resolved in the clean release environment; [requirements-reproducible.txt](requirements-reproducible.txt) identifies the numerical/modeling versions separately. Platform-specific wheels and Python patch versions can still differ. Create a virtual environment:
 
 ```bash
 python -m venv .venv
@@ -549,22 +623,24 @@ Install and run from the repository root:
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-dev.txt
-python -m pip install .
+python -m pip install --no-deps .
+python -m pip check
 seoul-survey-report
 python scripts/build_readme_figures.py
+seoul-survey-audit-report
 python -m pytest -q
 python scripts/verify_release.py
 ```
 
 If PowerShell restricts activation, call `.venv\Scripts\python.exe` and the executables under `.venv\Scripts` directly. The report command can also be invoked as `python -m seoul_foreigners_ml.oss_report`.
 
-These commands rebuild HTML and figures from saved **aggregate results**. They do not fit a model or require respondent records. CI installs the project, runs public tests, checks notebook structure/syntax and regenerates the diagnostic report and README figures.
+These commands rebuild HTML and figures from saved **aggregate results**. They do not fit a model or require respondent records. CI uses the pinned stack on Windows and Linux, runs public tests, checks notebook structure/syntax and regenerates all reports. A clean local Windows environment also refitted the frozen models and verified their saved test metrics; see [release validation](report/RELEASE_VALIDATION.md).
 
 ### C. Reproduce preparation and model fitting with local data
 
 1. Obtain the correct 2025 foreign-resident workbook and codebook from the [Seoul Survey source](https://data.seoul.go.kr/dataList/OA-15564/F/1/datasetView.do), subject to the provider's terms.
 2. Place the local workbook at `data/raw/seoul_survey_foreigners_2025.xlsx`.
-3. Run notebooks **00 and 01 in order** from the repository/notebook environment. Notebook 01 writes the modeling master and fixed training/test ID files into `data/processed/`.
+3. For notebook execution, install `python -m pip install -r requirements-notebooks.txt`, then run notebooks **00 and 01 in order**. Notebook 01 writes the modeling master and fixed training/test ID files into `data/processed/`.
 4. Run notebooks **02–04**, then **05**, to reproduce the original thematic and integrated fixed benchmark.
 5. Run the current integrated selection and family-comparison study:
 
@@ -572,11 +648,15 @@ These commands rebuild HTML and figures from saved **aggregate results**. They d
 seoul-survey-benchmark --data-root . --outer-folds 5 --inner-folds 3
 seoul-survey-report
 python scripts/build_readme_figures.py
+seoul-survey-audit --data-root . --repeats 20
+seoul-survey-audit-report
 ```
 
 `python -m seoul_foreigners_ml.oss_benchmark` is an alternative to the benchmark command. `--data-root` can point to another local project directory with the expected `data/processed/` files. Defaults write the aggregate record to `report/oss_benchmark.json`; `--output` can preserve another run separately.
 
-The saved experiment used Python **3.12.6**, scikit-learn **1.8.0** and NumPy **1.26.4**, as recorded in the JSON. The public dependency file currently requests NumPy 2.x, and CI verifies that installation. It therefore does not recreate the saved fitting environment exactly. Numerical results can vary across versions; exact numerical reproduction requires matching the recorded environment as well as seeds, original ID order, feature definitions and settings.
+The saved experiment and clean local audit used Python **3.12.6**, scikit-learn **1.8.0** and NumPy **1.26.4**. The previous NumPy 2.x requirement has been corrected. The audit freezes the saved model settings and decision cutoff, verifies the reproduced test metrics to 1e-8 absolute tolerance and exports only aggregate importance/error summaries. Seeds, ID order and feature definitions still matter. Numerical execution metadata is in [current_model_audit.json](report/current_model_audit.json).
+
+If you already have the processed files and only need to reproduce interpretation and errors, run `seoul-survey-audit --data-root . --repeats 20` followed by `seoul-survey-audit-report`; another nested search is unnecessary. `python -m seoul_foreigners_ml.current_audit` and `python -m seoul_foreigners_ml.audit_report` are equivalent module commands. The audit's settings/cutoff remain frozen even when descriptive errors or rankings look unfavorable.
 
 The full fitting study performs nested searches and can take substantially longer than regenerating the report. Public CI does not download private data or rerun that study. The benchmark writes its final JSON atomically after all evaluations complete and exports no respondent rows, individual predictions or fitted model files.
 
@@ -593,9 +673,13 @@ The full fitting study performs nested searches and can take substantially longe
 | [feature_sets.py](src/seoul_foreigners_ml/feature_sets.py) | Executable input inventory and control/thematic families |
 | [team_experiments.py](src/seoul_foreigners_ml/team_experiments.py) | Shared preprocessing, fixed models, metrics and permutation audit |
 | [oss_benchmark.py](src/seoul_foreigners_ml/oss_benchmark.py) | Nested selection, class weights, threshold tuning and matched-fold family study |
+| [current_audit.py](src/seoul_foreigners_ml/current_audit.py) | Frozen-configuration reproduction, training-subset importance and aggregate test errors |
+| [audit_report.py](src/seoul_foreigners_ml/audit_report.py) | Current-variable/error explanation, professor answer, figures and local HTML |
 | [oss_report.py](src/seoul_foreigners_ml/oss_report.py) | Local diagnostic HTML and figures from aggregate evidence |
 | [build_readme_figures.py](scripts/build_readme_figures.py) | Standalone current-result and feature-family figures |
 | [oss_benchmark.json](report/oss_benchmark.json) | Scores, fold choices, final settings, seed and execution versions |
+| [current_model_audit.json](report/current_model_audit.json) | Current importance rankings, error bands and numerical reproduction checks |
+| [requirements-lock.txt](requirements-lock.txt) | Pinned clean-environment runtime/test dependency snapshot |
 | `findings/` | Written thematic findings and methodology history |
 | `tests/` | Feature, metric, split, preprocessing and project checks |
 | [ci.yml](.github/workflows/ci.yml) | Public installation, automated verification and regeneration of report/README figures |
@@ -627,7 +711,7 @@ The repository records development in stages, from the initial data study to the
 
 Use `git log --all --date=short --format="%h %ad %an %s"` and inspect individual diffs to verify the record. These examples describe committed work; they do not assign unverified authorship of every analysis. Each member should review the study and make any additional contributions under their own identity.
 
-**Assistance disclosure:** OpenAI Codex assisted with the OSS selection experiment, report generator, tests, result figures and documentation. The team is responsible for reviewing, reproducing and explaining the work. We use library implementations of algorithms and do not claim to have implemented SVMs, tree ensembles or cross-validation from scratch.
+**Assistance disclosure:** OpenAI Codex assisted with the OSS selection experiment, frozen-model audit, report generators, tests, result figures and documentation. The team is responsible for reviewing, reproducing and explaining the work. We use library implementations of algorithms and do not claim to have implemented SVMs, tree ensembles or cross-validation from scratch.
 
 For the OSS submission, the supplied notice requires a public repository URL and a matching source ZIP by **December 6, 2026, 23:59 Korea time**, submitted through e-Class. The public README, runnable demonstration, references, license and actual team Git history form the submission documentation; separate slides are not required by that notice.
 
@@ -644,6 +728,8 @@ For the OSS submission, the supplied notice requires a public repository URL and
 - [scikit-learn](https://scikit-learn.org/stable/), BSD-3-Clause: estimators, pipelines, encoders, imputers, scaling, CV, metrics, threshold tuning and permutation importance. See [Pedregosa et al. (2011)](https://jmlr.org/papers/v12/pedregosa11a.html).
 - [pandas](https://pandas.pydata.org/), BSD-3-Clause: tabular preparation and analysis.
 - [NumPy](https://numpy.org/), BSD-3-Clause: numerical operations and transformations.
+- [SciPy](https://scipy.org/), BSD-3-Clause: numerical routines used by the modeling stack.
+- [threadpoolctl](https://github.com/joblib/threadpoolctl), BSD-3-Clause: numerical thread limits in the reproducible audit.
 - [Matplotlib](https://matplotlib.org/), Matplotlib license: result figures.
 - [openpyxl](https://openpyxl.readthedocs.io/), MIT: Excel workbook reading.
 - [Jupyter](https://jupyter.org/), BSD licenses for notebook components: executable research notebooks.
