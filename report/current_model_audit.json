@@ -1,0 +1,616 @@
+{
+  "protocol": {
+    "utc": "2026-12-05T07:02:13.213702+00:00",
+    "seed": 42,
+    "benchmark_sha256": "48852052d9383930d8494e0bf7be2f45c15fd73ee53c77dca190a69b69b103a6",
+    "training_rows": 2000,
+    "importance_fitting_rows": 1600,
+    "importance_validation_rows": 400,
+    "test_rows": 500,
+    "importance_repeats": 20,
+    "minimum_reported_group_size": 10,
+    "selection_status": "All model settings and classifier cutoff frozen from saved benchmark; no search",
+    "importance_status": "Conditional exploratory training-sample interpretation: settings/cutoff were selected using all 2000 training respondents, including this interpretation subset",
+    "test_status": "Previously inspected holdout; descriptive error analysis only; no test-driven model changes",
+    "importance_metrics": {
+      "regression": "increase in RMSE",
+      "classification": "decrease in macro-F1"
+    },
+    "score_bands": [
+      "0-6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "uncertainty": "Permutation SD describes shuffle variability, not population uncertainty or a confidence interval"
+  },
+  "environment": {
+    "python": "3.12.6",
+    "platform": "Windows",
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.8.0",
+      "matplotlib": "3.9.2",
+      "openpyxl": "3.1.5",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.6.0",
+      "nbformat": "5.10.4"
+    }
+  },
+  "tasks": {
+    "regression": {
+      "frozen_choice": {
+        "estimator": "HistGradientBoostingRegressor",
+        "parameters": {
+          "model__l2_regularization": 1.0,
+          "model__max_leaf_nodes": 15
+        },
+        "inner_selection_score": -0.9509228969685829
+      },
+      "reproduced_test_metrics": {
+        "rmse": 0.9926081997533102,
+        "mae": 0.7045901805113159,
+        "r2": 0.24003208865228243
+      },
+      "absolute_metric_differences_from_saved": {
+        "rmse": 0.0,
+        "mae": 0.0,
+        "r2": 0.0
+      },
+      "interpretation_subset_metrics": {
+        "rmse": 0.9410565317508645,
+        "mae": 0.6910672313166063,
+        "r2": 0.3639592263397845
+      },
+      "permutation_importance": [
+        {
+          "feature": "Q15",
+          "importance_mean": 0.0511555669798031,
+          "shuffle_sd": 0.01348158110357165
+        },
+        {
+          "feature": "korean_proficiency_10",
+          "importance_mean": 0.030635324068474957,
+          "shuffle_sd": 0.010177338331712341
+        },
+        {
+          "feature": "Q20_2",
+          "importance_mean": 0.026820525897424213,
+          "shuffle_sd": 0.00928166429051633
+        },
+        {
+          "feature": "Q6_2",
+          "importance_mean": 0.019857658919982153,
+          "shuffle_sd": 0.005170542397141076
+        },
+        {
+          "feature": "Q20_3",
+          "importance_mean": 0.019578179638641315,
+          "shuffle_sd": 0.005076669059793647
+        },
+        {
+          "feature": "SQ6_1_log1p",
+          "importance_mean": 0.016287245944741985,
+          "shuffle_sd": 0.0042768937595872615
+        },
+        {
+          "feature": "DQ4_1",
+          "importance_mean": 0.014376899569152219,
+          "shuffle_sd": 0.0047148169117086644
+        },
+        {
+          "feature": "Q19_2",
+          "importance_mean": 0.01398771162250666,
+          "shuffle_sd": 0.005616088081426464
+        },
+        {
+          "feature": "SQ2",
+          "importance_mean": 0.012806129038488013,
+          "shuffle_sd": 0.004239286725060203
+        },
+        {
+          "feature": "Q6_5",
+          "importance_mean": 0.012561694349691255,
+          "shuffle_sd": 0.003193034074981833
+        },
+        {
+          "feature": "SQ5",
+          "importance_mean": 0.011176593891951653,
+          "shuffle_sd": 0.0030191514172131645
+        },
+        {
+          "feature": "Q6_11",
+          "importance_mean": 0.010639684378454134,
+          "shuffle_sd": 0.00457521600762022
+        },
+        {
+          "feature": "Q20_4",
+          "importance_mean": 0.010637660862314519,
+          "shuffle_sd": 0.005385356110785014
+        },
+        {
+          "feature": "months_in_korea_log1p",
+          "importance_mean": 0.010320431697396304,
+          "shuffle_sd": 0.003410230339140589
+        },
+        {
+          "feature": "SQ6",
+          "importance_mean": 0.0070966553831127545,
+          "shuffle_sd": 0.0021452380553323913
+        },
+        {
+          "feature": "Q19_1",
+          "importance_mean": 0.00691857296191214,
+          "shuffle_sd": 0.003940935952372973
+        },
+        {
+          "feature": "Q6_8",
+          "importance_mean": 0.006221855546265714,
+          "shuffle_sd": 0.0026293392691427047
+        },
+        {
+          "feature": "SQ1",
+          "importance_mean": 0.006213039107236367,
+          "shuffle_sd": 0.0034541334335902838
+        },
+        {
+          "feature": "Q6_7",
+          "importance_mean": 0.006154969391871434,
+          "shuffle_sd": 0.004109593811146027
+        },
+        {
+          "feature": "Q19_3",
+          "importance_mean": 0.005971542913302319,
+          "shuffle_sd": 0.002205107572776553
+        },
+        {
+          "feature": "Q20_1",
+          "importance_mean": 0.00531415528362339,
+          "shuffle_sd": 0.0018106861666218974
+        },
+        {
+          "feature": "Q24_1",
+          "importance_mean": 0.004266639818082491,
+          "shuffle_sd": 0.004222786786920882
+        },
+        {
+          "feature": "DQ2",
+          "importance_mean": 0.00419397786662346,
+          "shuffle_sd": 0.0034162480490536377
+        },
+        {
+          "feature": "age",
+          "importance_mean": 0.004086455148078138,
+          "shuffle_sd": 0.0035840810314215527
+        },
+        {
+          "feature": "Q6_6",
+          "importance_mean": 0.003799640965108708,
+          "shuffle_sd": 0.0020285936864524144
+        },
+        {
+          "feature": "DQ3",
+          "importance_mean": 0.0036457083025695615,
+          "shuffle_sd": 0.0019354310083518579
+        },
+        {
+          "feature": "Q6_12",
+          "importance_mean": 0.0029034581156941242,
+          "shuffle_sd": 0.0017209565776870326
+        },
+        {
+          "feature": "Q24_5",
+          "importance_mean": 0.0027314083917114153,
+          "shuffle_sd": 0.003632036142365032
+        },
+        {
+          "feature": "Q6_1",
+          "importance_mean": 0.0025595134814788865,
+          "shuffle_sd": 0.0024866269206962025
+        },
+        {
+          "feature": "Q24_2",
+          "importance_mean": 0.00251337530273858,
+          "shuffle_sd": 0.0019017670258964718
+        },
+        {
+          "feature": "Q6_3",
+          "importance_mean": 0.0021908383923139986,
+          "shuffle_sd": 0.0023031931022582026
+        },
+        {
+          "feature": "Q19_4",
+          "importance_mean": 0.002167488569738829,
+          "shuffle_sd": 0.002054971182948934
+        },
+        {
+          "feature": "Q6_4",
+          "importance_mean": 0.0020582335411984563,
+          "shuffle_sd": 0.0021248793110630712
+        },
+        {
+          "feature": "Q6_10",
+          "importance_mean": 0.0012507292844571138,
+          "shuffle_sd": 0.000724353921391695
+        },
+        {
+          "feature": "Q6_9",
+          "importance_mean": 0.0006301679619812484,
+          "shuffle_sd": 0.0016410202116987182
+        },
+        {
+          "feature": "DQ4_2",
+          "importance_mean": 0.0003225699392827297,
+          "shuffle_sd": 0.0003835887732172115
+        },
+        {
+          "feature": "DQ1",
+          "importance_mean": 0.0002633234636651938,
+          "shuffle_sd": 0.000752237623196641
+        },
+        {
+          "feature": "Q24_4",
+          "importance_mean": -0.0011633608971995558,
+          "shuffle_sd": 0.0026736368575764427
+        },
+        {
+          "feature": "SQ6_2_log1p",
+          "importance_mean": -0.0014853014628728345,
+          "shuffle_sd": 0.004211875608980846
+        },
+        {
+          "feature": "SQ7",
+          "importance_mean": -0.00217263892418717,
+          "shuffle_sd": 0.0013773710679292096
+        },
+        {
+          "feature": "Q24_3",
+          "importance_mean": -0.0024545519761649814,
+          "shuffle_sd": 0.0029436237367015507
+        }
+      ]
+    },
+    "classification": {
+      "frozen_choice": {
+        "estimator": "SVC",
+        "parameters": {
+          "model__C": 1.0,
+          "model__class_weight": "balanced",
+          "model__gamma": "scale"
+        },
+        "inner_selection_score": 0.693660478984183,
+        "threshold": -0.04167558109060865
+      },
+      "reproduced_test_metrics": {
+        "accuracy": 0.714,
+        "macro_f1": 0.6962087704315535,
+        "balanced_accuracy": 0.7073525241066364,
+        "lower_recall": 0.686046511627907,
+        "lower_precision": 0.5700483091787439,
+        "high_recall": 0.7286585365853658,
+        "roc_auc": 0.7533678389109473,
+        "confusion_matrix": [
+          [
+            118,
+            54
+          ],
+          [
+            89,
+            239
+          ]
+        ]
+      },
+      "absolute_metric_differences_from_saved": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0,
+        "balanced_accuracy": 0.0,
+        "lower_recall": 0.0,
+        "lower_precision": 0.0,
+        "high_recall": 0.0,
+        "roc_auc": 0.0
+      },
+      "interpretation_subset_metrics": {
+        "accuracy": 0.7375,
+        "macro_f1": 0.7210988704504253,
+        "balanced_accuracy": 0.7327414537006306,
+        "lower_recall": 0.717391304347826,
+        "lower_precision": 0.6,
+        "high_recall": 0.7480916030534351,
+        "roc_auc": 0.7980971346387875,
+        "confusion_matrix": [
+          [
+            99,
+            39
+          ],
+          [
+            66,
+            196
+          ]
+        ]
+      },
+      "permutation_importance": [
+        {
+          "feature": "Q15",
+          "importance_mean": 0.018341320833457096,
+          "shuffle_sd": 0.011593055807465322
+        },
+        {
+          "feature": "Q20_2",
+          "importance_mean": 0.01514142782920001,
+          "shuffle_sd": 0.01116009254626077
+        },
+        {
+          "feature": "Q24_3",
+          "importance_mean": 0.01231073550523209,
+          "shuffle_sd": 0.004997091490842215
+        },
+        {
+          "feature": "Q20_3",
+          "importance_mean": 0.011041996159373051,
+          "shuffle_sd": 0.008224022715915722
+        },
+        {
+          "feature": "Q6_6",
+          "importance_mean": 0.010484262822917806,
+          "shuffle_sd": 0.010103367046494624
+        },
+        {
+          "feature": "Q19_3",
+          "importance_mean": 0.010433252901527712,
+          "shuffle_sd": 0.0022148836300619474
+        },
+        {
+          "feature": "korean_proficiency_10",
+          "importance_mean": 0.008400900753539043,
+          "shuffle_sd": 0.007566579811033616
+        },
+        {
+          "feature": "Q6_9",
+          "importance_mean": 0.008351247041794107,
+          "shuffle_sd": 0.003943941998746649
+        },
+        {
+          "feature": "Q6_2",
+          "importance_mean": 0.007903866238627304,
+          "shuffle_sd": 0.006061525546745185
+        },
+        {
+          "feature": "Q24_4",
+          "importance_mean": 0.0066382483372117215,
+          "shuffle_sd": 0.00538033837542357
+        },
+        {
+          "feature": "SQ6_1_log1p",
+          "importance_mean": 0.004675528101662813,
+          "shuffle_sd": 0.007814433264648571
+        },
+        {
+          "feature": "Q20_4",
+          "importance_mean": 0.00454614233400964,
+          "shuffle_sd": 0.006890132483163478
+        },
+        {
+          "feature": "SQ1",
+          "importance_mean": 0.0044634724552874375,
+          "shuffle_sd": 0.0034877158016722405
+        },
+        {
+          "feature": "Q19_2",
+          "importance_mean": 0.004187237651680215,
+          "shuffle_sd": 0.006048577776149088
+        },
+        {
+          "feature": "SQ7",
+          "importance_mean": 0.003720368662425655,
+          "shuffle_sd": 0.0027285142901312047
+        },
+        {
+          "feature": "SQ5",
+          "importance_mean": 0.0036271236161306173,
+          "shuffle_sd": 0.004871301042040315
+        },
+        {
+          "feature": "months_in_korea_log1p",
+          "importance_mean": 0.0033259394581833025,
+          "shuffle_sd": 0.005268305753214933
+        },
+        {
+          "feature": "Q6_7",
+          "importance_mean": 0.0029190615842665745,
+          "shuffle_sd": 0.003657108175635132
+        },
+        {
+          "feature": "SQ6_2_log1p",
+          "importance_mean": 0.002538776077805743,
+          "shuffle_sd": 0.006331016999364333
+        },
+        {
+          "feature": "DQ3",
+          "importance_mean": 0.001998535132218415,
+          "shuffle_sd": 0.0040446362633156895
+        },
+        {
+          "feature": "Q6_8",
+          "importance_mean": 0.0016074552587723445,
+          "shuffle_sd": 0.005863116563470309
+        },
+        {
+          "feature": "Q24_2",
+          "importance_mean": 0.0015779982612273257,
+          "shuffle_sd": 0.006882322979182295
+        },
+        {
+          "feature": "Q20_1",
+          "importance_mean": 0.0012667766295568427,
+          "shuffle_sd": 0.004189624362126318
+        },
+        {
+          "feature": "SQ6",
+          "importance_mean": 0.0011491887212596752,
+          "shuffle_sd": 0.004327794321900722
+        },
+        {
+          "feature": "Q6_1",
+          "importance_mean": 0.0010461189857949803,
+          "shuffle_sd": 0.006552195624830444
+        },
+        {
+          "feature": "Q6_5",
+          "importance_mean": 0.0006931506702130275,
+          "shuffle_sd": 0.007361175037628336
+        },
+        {
+          "feature": "age",
+          "importance_mean": 0.0003237665280185209,
+          "shuffle_sd": 0.007813085278588957
+        },
+        {
+          "feature": "Q6_12",
+          "importance_mean": -0.00017278834051390746,
+          "shuffle_sd": 0.004853679559481161
+        },
+        {
+          "feature": "DQ4_1",
+          "importance_mean": -0.0001850211224881493,
+          "shuffle_sd": 0.0065991316399991165
+        },
+        {
+          "feature": "DQ1",
+          "importance_mean": -0.0003918081186201461,
+          "shuffle_sd": 0.004602327454820764
+        },
+        {
+          "feature": "DQ2",
+          "importance_mean": -0.0007504723650928024,
+          "shuffle_sd": 0.0032350996543531337
+        },
+        {
+          "feature": "DQ4_2",
+          "importance_mean": -0.0010182794890444824,
+          "shuffle_sd": 0.002015115239501029
+        },
+        {
+          "feature": "SQ2",
+          "importance_mean": -0.0011644571722288887,
+          "shuffle_sd": 0.006175403892069719
+        },
+        {
+          "feature": "Q6_3",
+          "importance_mean": -0.0018954950431894324,
+          "shuffle_sd": 0.006674091653142806
+        },
+        {
+          "feature": "Q19_4",
+          "importance_mean": -0.0018998549013544198,
+          "shuffle_sd": 0.005336538683530259
+        },
+        {
+          "feature": "Q6_10",
+          "importance_mean": -0.0028488022388491073,
+          "shuffle_sd": 0.0036306283611505
+        },
+        {
+          "feature": "Q6_4",
+          "importance_mean": -0.0029353350709630855,
+          "shuffle_sd": 0.004947678561078572
+        },
+        {
+          "feature": "Q19_1",
+          "importance_mean": -0.003299525473312004,
+          "shuffle_sd": 0.003765943164774141
+        },
+        {
+          "feature": "Q24_1",
+          "importance_mean": -0.004352078542781373,
+          "shuffle_sd": 0.003827068604526816
+        },
+        {
+          "feature": "Q6_11",
+          "importance_mean": -0.004389006566775655,
+          "shuffle_sd": 0.00409579068967748
+        },
+        {
+          "feature": "Q24_5",
+          "importance_mean": -0.0076494229438200615,
+          "shuffle_sd": 0.006461379312954757
+        }
+      ]
+    }
+  },
+  "errors": {
+    "by_true_q11_band": [
+      {
+        "q11_band": "0-6",
+        "n": 58,
+        "suppressed": false,
+        "actual_class": 0,
+        "correct_class_predictions": 43,
+        "wrong_class_predictions": 15,
+        "correct_class_rate": 0.7413793103448276,
+        "mae": 1.5145890228388472,
+        "rmse": 1.910915475621854,
+        "mean_prediction_error": 1.495071034484921
+      },
+      {
+        "q11_band": "7",
+        "n": 114,
+        "suppressed": false,
+        "actual_class": 0,
+        "correct_class_predictions": 75,
+        "wrong_class_predictions": 39,
+        "correct_class_rate": 0.6578947368421053,
+        "mae": 0.5908312588021696,
+        "rmse": 0.7019078220132038,
+        "mean_prediction_error": 0.45867900946626394
+      },
+      {
+        "q11_band": "8",
+        "n": 217,
+        "suppressed": false,
+        "actual_class": 1,
+        "correct_class_predictions": 145,
+        "wrong_class_predictions": 72,
+        "correct_class_rate": 0.6682027649769585,
+        "mae": 0.38017507573290893,
+        "rmse": 0.5203417512956083,
+        "mean_prediction_error": -0.185893906393391
+      },
+      {
+        "q11_band": "9",
+        "n": 90,
+        "suppressed": false,
+        "actual_class": 1,
+        "correct_class_predictions": 75,
+        "wrong_class_predictions": 15,
+        "correct_class_rate": 0.8333333333333334,
+        "mae": 0.8868345293546702,
+        "rmse": 1.0559550307859789,
+        "mean_prediction_error": -0.8208972273713748
+      },
+      {
+        "q11_band": "10",
+        "n": 21,
+        "suppressed": false,
+        "actual_class": 1,
+        "correct_class_predictions": 19,
+        "wrong_class_predictions": 2,
+        "correct_class_rate": 0.9047619047619048,
+        "mae": 1.6562411595998046,
+        "rmse": 1.7670299291557068,
+        "mean_prediction_error": -1.6562411595998046
+      }
+    ],
+    "absolute_error_bins": {
+      "0_to_0.5": 249,
+      "over_0.5_to_1": 122,
+      "over_1_to_2": 107,
+      "over_2": 22
+    },
+    "median_absolute_error": 0.5064552705426024,
+    "p90_absolute_error": 1.5557010138688325,
+    "regression_predictions_outside_0_10": 0
+  }
+}

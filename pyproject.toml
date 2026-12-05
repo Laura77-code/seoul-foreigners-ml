@@ -1,18 +1,29 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools==72.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "seoul-foreigners-ml"
-version = "0.2.0"
+version = "0.3.0"
 description = "Open-source machine learning analysis of life satisfaction among foreign residents in Seoul."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12,<3.13"
 license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+    "scipy>=1.17,<2",
+    "scikit-learn>=1.8,<1.9",
+    "matplotlib>=3.9,<4",
+    "openpyxl>=3.1,<4",
+    "nbformat>=5.10,<6",
+]
 
 [project.scripts]
 seoul-survey-benchmark = "seoul_foreigners_ml.oss_benchmark:main"
 seoul-survey-report = "seoul_foreigners_ml.oss_report:main"
+seoul-survey-audit = "seoul_foreigners_ml.current_audit:main"
+seoul-survey-audit-report = "seoul_foreigners_ml.audit_report:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
