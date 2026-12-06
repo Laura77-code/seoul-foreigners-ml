@@ -29,7 +29,7 @@ The current integrated classifier achieves **0.690 mean outer-validation macro-F
 12. [Results: what each theme contributes](#12-results-what-each-theme-contributes)
 13. [Results: integrated regression](#13-results-integrated-regression)
 14. [Results: integrated classification](#14-results-integrated-classification)
-15. [Current-model variables, errors and the professor's question](#15-current-model-variables-errors-and-the-professors-question)
+15. [Current-model variables and errors](#15-current-model-variables-and-errors)
 16. [Answering our research questions](#16-answering-our-research-questions)
 17. [Limitations and next steps](#17-limitations-and-next-steps)
 18. [Run the software and reproduce the study](#18-run-the-software-and-reproduce-the-study)
@@ -474,7 +474,7 @@ The model can identify a substantial share of lower-satisfaction answers, but it
 
 The original fixed integrated SVC detected only 78 of 172 lower cases. The current pipeline detects 118, but its false lower predictions also rise from 38 to 89. Its test ROC-AUC is almost unchanged, about 0.751 versus 0.753. This supports a better balance at the chosen operating point, rather than a large increase in underlying ranking ability. The comparison is preserved in the [diagnostic report](../report/oss_demo/comparison.html).
 
-## 15. Current-model variables, errors and the professor's question
+## 15. Current-model variables and errors
 
 <!-- CURRENT-MODEL-AUDIT:START -->
 
@@ -510,15 +510,11 @@ We shuffle the original column before preprocessing, including its missing entri
 
 ![Permutation importance of the current configurations](../report/oss_demo/current_importance.png)
 
-### Professor's question: why are regression and classification different in the conclusion?
-
-**Short answer to say aloud:**
+### Why are regression and classification different in the conclusion?
 
 > Regression predicts the full satisfaction score, while classification separates scores below eight from scores of eight or higher. A variable can help with exact scores without helping as much at that boundary. We also use different models and metrics, so their importance rankings can differ without contradicting each other. Neither ranking proves causation.
 
-**Answer connected to our current results:**
-
-> The rankings can differ because the models answer different questions. Regression predicts the full Q11 score from zero to ten, while classification predicts whether Q11 is at least eight. A feature can help predict differences within one group without helping to separate the groups at that cutoff. We also use different estimators and importance metrics: histogram gradient boosting with an increase in RMSE, and a thresholded RBF-SVC with a decrease in macro-F1. In the current training-subset audit, Self-rated health (Q15) actually ranks first in both tasks: shuffling it increases RMSE by 0.051 and decreases macro-F1 by 0.018, on average. Rankings below it differ. These rankings describe reliance of the refitted current configurations, not causal effects or contradictory conclusions. Their magnitudes cannot be compared directly across the two metrics.
+The rankings can differ because the models answer different questions. Regression predicts the full Q11 score from zero to ten, while classification predicts whether Q11 is at least eight. A feature can help predict differences within one group without helping to separate the groups at that cutoff. We also use different estimators and importance metrics: histogram gradient boosting with an increase in RMSE, and a thresholded RBF-SVC with a decrease in macro-F1. In the current training-subset audit, Self-rated health (Q15) actually ranks first in both tasks: shuffling it increases RMSE by 0.051 and decreases macro-F1 by 0.018, on average. Rankings below it differ. These rankings describe reliance of the refitted current configurations, not causal effects or contradictory conclusions. Their magnitudes cannot be compared directly across the two metrics.
 
 The health-versus-Seoul-belonging example in the original ML slide described the earlier fixed benchmark. It should not be reused as the current ranking. Here health has the highest mean importance in both tasks, while Seoul belonging ranks second in classification. The small classification gap between health and belonging, relative to shuffle variability, does not establish a definitive ordering. Rankings may differ; they do not have to have different first-place variables.
 
@@ -554,7 +550,11 @@ For Q11 below eight, the correct-group rate is lower recall within that band. Fo
 
 Of the 54 missed lower responses, 39 have Q11=7, immediately below the label cutoff. Of the 89 false lower alerts, 72 have Q11=8, immediately above the cutoff. The largest group-level regression MAE is 1.656 points for Q11=10 (n=21). Counts depend on group size, so compare the rates as well. Positive mean prediction error means overestimation; negative means underestimation. These are descriptive results on a reused test set and did not trigger any model or cutoff changes.
 
+**What the errors mean:** Scores seven/eight have a 33.5% classification mistake rate (111/331), compared with 18.9% (32/169) at other scores. The boundary difficulty remains after accounting for group size: adjacent answers fall into different classes. Regression shows a different weakness: predictions are compressed toward the common middle/high scores. The 0–6 and ten bands account for 15.8% of respondents but 56.3% of total squared error. The overall MAE therefore hides much poorer prediction at the extremes. These patterns describe where the models fail; they do not establish the causes of those failures or justify changing the cutoff using test results.
+
 ![Current-model errors by actual satisfaction score](../report/oss_demo/current_errors.png)
+
+The [results interpretation](../report/RESULTS_INTERPRETATION.md) connects these errors to both research questions, the controlled theme comparisons and the limits of practical use.
 
 The numerical execution record is [current_model_audit.json](../report/current_model_audit.json). The [complete interpretation report](../report/CURRENT_MODEL_INTERPRETATION.md) includes all 41 feature rankings and the audit protocol. The [local HTML version](../report/oss_demo/current_model_audit.html) runs from aggregate evidence without respondent data.
 
@@ -562,13 +562,15 @@ The numerical execution record is [current_model_audit.json](../report/current_m
 
 ## 16. Answering our research questions
 
+The [results interpretation](../report/RESULTS_INTERPRETATION.md) explains each finding, its practical meaning and its limits. In the fixed-SVR input-family study, integration reduces mean fold RMSE by 14.1% relative to controls and 5.2% relative to language/integration. These are controlled predictive comparisons, not causal effects or gains from the final tuning.
+
 **Which measured circumstances provide useful information?** In the matched-fold comparisons, each theme predicts better than the common-controls-only model. Language and integration is the strongest individual family under the specified algorithms, while combining social, material and health-related information performs best among those input sets. This suggests that satisfaction is connected to several measured aspects of settling in; the evidence does not isolate causes or establish a universal ranking of life domains.
 
 At the individual-input level, self-rated health has the largest mean importance in both current-configuration refits. Korean proficiency is second in regression, and Seoul belonging is second in classification. These are conditional rankings with shuffle variability, not immutable weights or causal priorities. A domain-level comparison and an individual-feature permutation audit answer different questions.
 
 **How accurately can we predict satisfaction?** The final regressor obtains test MAE of 0.705 points and R² of 0.240. The classifier obtains test macro-F1 of 0.696 and lower recall of 68.6%, while producing 89 false lower predictions and missing 54 lower responses. The models capture useful patterns but leave substantial individual uncertainty. These test findings remain exploratory because the sample was previously inspected.
 
-The error audit explains this uncertainty more precisely: 111 of the 143 classification mistakes occur at Q11=7 or Q11=8, although these are also common scores. Regression overestimates the 0–6 band by 1.495 points on average and underestimates scores of ten by 1.656 points. This is consistent with predictions being drawn toward the common middle/high scores. The classifier can correctly identify a high group even when the regressor cannot recover its exact score.
+The error audit explains this uncertainty more precisely: 111 of the 143 classification mistakes occur at Q11=7 or Q11=8, and their mistake rate is 33.5%, compared with 18.9% at other scores. This remains a boundary difficulty after accounting for group size. Regression overestimates the 0–6 band by 1.495 points on average and underestimates scores of ten by 1.656 points. This is consistent with predictions being drawn toward the common middle/high scores. The 0–6 and ten groups comprise 15.8% of respondents but 56.3% of squared error; 74.2% of all predictions are within one Q11 point. Thus, aggregate accuracy hides uneven performance. The classifier can correctly identify a high group even when the regressor cannot recover its exact score.
 
 Returning to our opening question, the most defensible conclusion is that **multiple aspects of settling in provide complementary predictive information**. This survey and these models do not show that a single factor determines satisfaction. A complete research result includes both the patterns we can predict and the people our models still misclassify.
 
@@ -674,7 +676,7 @@ The full fitting study performs nested searches and can take substantially longe
 | [team_experiments.py](../src/seoul_foreigners_ml/team_experiments.py) | Shared preprocessing, fixed models, metrics and permutation audit |
 | [oss_benchmark.py](../src/seoul_foreigners_ml/oss_benchmark.py) | Nested selection, class weights, threshold tuning and matched-fold family study |
 | [current_audit.py](../src/seoul_foreigners_ml/current_audit.py) | Frozen-configuration reproduction, training-subset importance and aggregate test errors |
-| [audit_report.py](../src/seoul_foreigners_ml/audit_report.py) | Current-variable/error explanation, professor answer, figures and local HTML |
+| [audit_report.py](../src/seoul_foreigners_ml/audit_report.py) | Current-variable/error interpretation, task comparison, figures and local HTML |
 | [oss_report.py](../src/seoul_foreigners_ml/oss_report.py) | Local diagnostic HTML and figures from aggregate evidence |
 | [build_readme_figures.py](../scripts/build_readme_figures.py) | Standalone current-result and feature-family figures |
 | [oss_benchmark.json](../report/oss_benchmark.json) | Scores, fold choices, final settings, seed and execution versions |

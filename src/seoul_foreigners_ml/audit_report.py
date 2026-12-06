@@ -62,7 +62,7 @@ def feature_label(name):
     return name
 
 
-def professor_answer(result):
+def why_tasks_differ(result):
     reg = result["tasks"]["regression"]["permutation_importance"][0]
     clf = result["tasks"]["classification"]["permutation_importance"][0]
     same_leader = reg["feature"] == clf["feature"]
@@ -134,6 +134,30 @@ def interpretation_notes(result):
     return " ".join(notes)
 
 
+def error_interpretation(result):
+    rows = {row["q11_band"]: row for row in result["errors"]["by_true_q11_band"]}
+    if any(row["suppressed"] for row in rows.values()):
+        return "Small-group suppression limits comparisons between score bands."
+    n = sum(row["n"] for row in rows.values())
+    boundary_n = rows["7"]["n"] + rows["8"]["n"]
+    boundary_errors = rows["7"]["wrong_class_predictions"] + rows["8"]["wrong_class_predictions"]
+    other_errors = sum(row["wrong_class_predictions"] for row in rows.values()) - boundary_errors
+    squared_error = sum(row["n"] * row["rmse"] ** 2 for row in rows.values())
+    extremes = [rows["0-6"], rows["10"]]
+    return (
+        f"Scores seven/eight have a {boundary_errors / boundary_n:.1%} classification mistake rate "
+        f"({boundary_errors}/{boundary_n}), compared with {other_errors / (n - boundary_n):.1%} "
+        f"({other_errors}/{n - boundary_n}) at other scores. The boundary difficulty remains after "
+        "accounting for group size: adjacent answers fall into different classes. Regression shows "
+        "a different weakness: predictions are compressed toward the common middle/high scores. "
+        f"The 0–6 and ten bands account for {sum(row['n'] for row in extremes) / n:.1%} of "
+        f"respondents but {sum(row['n'] * row['rmse'] ** 2 for row in extremes) / squared_error:.1%} "
+        "of total squared error. The overall MAE therefore hides much poorer prediction at the "
+        "extremes. These patterns describe where the models fail; they do not establish the causes "
+        "of those failures or justify changing the cutoff using test results."
+    )
+
+
 def excerpt(result, images="report/oss_demo"):
     classification, regression = error_tables(result)
     ten = next(row for row in result["errors"]["by_true_q11_band"] if row["q11_band"] == "10")
@@ -168,15 +192,11 @@ We shuffle the original column before preprocessing, including its missing entri
 
 ![Permutation importance of the current configurations]({images}/current_importance.png)
 
-### Professor's question: why are regression and classification different in the conclusion?
-
-**Short answer to say aloud:**
+### Why are regression and classification different in the conclusion?
 
 > Regression predicts the full satisfaction score, while classification separates scores below eight from scores of eight or higher. A variable can help with exact scores without helping as much at that boundary. We also use different models and metrics, so their importance rankings can differ without contradicting each other. Neither ranking proves causation.
 
-**Answer connected to our current results:**
-
-> {professor_answer(result)}
+{why_tasks_differ(result)}
 
 The health-versus-Seoul-belonging example in the original ML slide described the earlier fixed benchmark. It should not be reused as the current ranking. Here health has the highest mean importance in both tasks, while Seoul belonging ranks second in classification. The small classification gap between health and belonging, relative to shuffle variability, does not establish a definitive ordering. Rankings may differ; they do not have to have different first-place variables.
 
@@ -200,7 +220,11 @@ For Q11 below eight, the correct-group rate is lower recall within that band. Fo
 
 {interpretation_notes(result)}
 
+**What the errors mean:** {error_interpretation(result)}
+
 ![Current-model errors by actual satisfaction score]({images}/current_errors.png)
+
+The [results interpretation](report/RESULTS_INTERPRETATION.md) connects these errors to both research questions, the controlled theme comparisons and the limits of practical use.
 
 The numerical execution record is [current_model_audit.json](report/current_model_audit.json). The [complete interpretation report](report/CURRENT_MODEL_INTERPRETATION.md) includes all 41 feature rankings and the audit protocol. The [local HTML version](report/oss_demo/current_model_audit.html) runs from aggregate evidence without respondent data.
 """
@@ -256,7 +280,7 @@ def render(result_path, output, readme=None, assets_dir=None):
     full += "\n\n### Classification: decrease in macro-F1\n\n" + importance_table(result, "classification")
     full += "\n\n## Execution protocol\n\n```json\n" + json.dumps(result["protocol"], indent=2) + "\n```\n"
     (output / "CURRENT_MODEL_INTERPRETATION.md").write_text(
-        "# Current model variables, errors and the professor's question\n\n" + full, encoding="utf-8")
+        "# Current model variables and errors\n\n" + full, encoding="utf-8")
     rows = []
     for row in result["errors"]["by_true_q11_band"]:
         if not row["suppressed"]:
@@ -268,13 +292,15 @@ def render(result_path, output, readme=None, assets_dir=None):
     body += "<h2>Which information do the models rely on?</h2><p>For interpretation, estimators were refit on 1,600 training respondents and evaluated on 400 other training respondents. Each original input was shuffled 20 times. No test rows entered permutation importance.</p>"
     body += "<p class=\"context\">The 400 rows contributed to earlier setting/cutoff selection. This is conditional exploratory interpretation, not independent validation. Error bars show shuffle SD, not confidence intervals. Magnitudes use different units in the two tasks.</p>"
     body += '<img src="current_importance.png" alt="RMSE increases for regression and macro-F1 decreases for classification, with shuffle variation">'
-    body += "<h2>Why can regression and classification tell different stories?</h2><blockquote>" + escape(professor_answer(result)) + "</blockquote>"
+    body += "<h2>Why are regression and classification different in the conclusion?</h2><blockquote>" + escape(why_tasks_differ(result)) + "</blockquote>"
     body += "<p>Regression retains score differences within each group. Classification focuses on a boundary at Q11=8. A feature can help distinguish eight from nine without helping to separate seven from eight. The classifier is trained separately; it does not threshold the regressor's predictions.</p>"
     body += "<h2>Which scores are difficult to predict?</h2><p>" + escape(interpretation_notes(result)) + "</p>"
+    body += '<p>' + escape(error_interpretation(result)) + '</p>'
     body += '<div class="table-wrap"><table><thead><tr><th>Actual Q11</th><th>n</th><th>Correct group</th><th>Wrong group</th><th>MAE (points)</th><th>Mean error (points)</th></tr></thead><tbody>'
     body += "".join(rows) + '</tbody></table></div><img src="current_errors.png" alt="Classification recognition and regression absolute error by actual satisfaction score band">'
     body += "<p class=\"context\">For lower bands, correct-group rate is lower recall; for high bands, high recall. Positive mean error indicates overestimation. Groups under ten are suppressed. All results are aggregate.</p>"
     body += "<h2>What these rankings do not establish</h2><p>Permutation importance includes the information in the answer and its missingness pattern. Correlated inputs can share information. Rankings measure fitted-model reliance, not causal effects, direction of influence or policy priority.</p>"
+    body += '<p>Health leading the individual-input audit is compatible with language/integration being the strongest entire family: they are different comparisons. A single input can be useful even when its whole family is weaker. Read <a href="results_interpretation.html">what the results mean</a> for the research-question answers and the limits of individual prediction.</p>'
     write_page(assets / "current_model_audit.html", "Current variables and model errors", body)
     if readme is not None:
         text = readme.read_text(encoding="utf-8")

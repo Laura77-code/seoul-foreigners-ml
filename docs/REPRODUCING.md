@@ -4,7 +4,7 @@
 
 ## View the included demonstration
 
-Open `report/oss_demo/index.html` in a local browser after downloading or cloning the repository. Its sibling pages explain current variables/errors and historical benchmark context. Keep the directory together: figures and self-hosted fonts are local assets. GitHub displays HTML source rather than executing it in its file viewer.
+Open `report/oss_demo/index.html` in a local browser after downloading or cloning the repository. Its sibling pages explain what the results mean, current variables/errors and historical benchmark context. The [results interpretation](../report/RESULTS_INTERPRETATION.md) is also readable directly on GitHub. Keep the directory together: figures and self-hosted fonts are local assets. GitHub displays HTML source rather than executing it in its file viewer.
 
 Viewing the saved report requires no Python, server, network or respondent data. The README also displays the main figures directly on GitHub.
 

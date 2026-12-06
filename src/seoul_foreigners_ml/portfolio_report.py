@@ -10,6 +10,7 @@ from .audit_report import render as render_audit, interpretation_notes, feature_
 from .oss_report import render as render_comparison
 from .overview_figures import render as render_overview
 from .report_style import ASSETS, write_page, refresh_navigation
+from .results_interpretation import render_interpretation, interpretation_statistics
 
 
 def input_diagram(path):
@@ -38,6 +39,8 @@ def build(benchmark_path, audit_path, output):
     render_comparison(benchmark_path, output)
     render_overview(benchmark, output)
     render_audit(audit_path, output.parent, assets_dir=output)
+    render_interpretation(benchmark, audit, output.parent, output)
+    interpretation = interpretation_statistics(benchmark, audit)
     shutil.copyfile(ASSETS / "workflow.svg", output / "workflow.svg")
     input_diagram(output / "overview.svg")
     reg = benchmark["tasks"]["regression"]
@@ -64,12 +67,17 @@ def build(benchmark_path, audit_path, output):
     body += "".join(rows) + '</tbody></table></div>'
     body += f'''<p class="context">CV estimates the complete selection procedure; the test evaluates the final training-selected configurations. Fold SD is descriptive variability. These are different evaluation settings, not repeated measurements of one fitted object.</p>
 <div class="notice"><p><strong>Previously inspected holdout.</strong> Test respondents were excluded from fitting and this extension's search, but their results were consulted in earlier project work. New respondents are needed for independent confirmation.</p></div>
+<h2>What these results tell us</h2>
+<p><strong>Several circumstances add predictive information together.</strong> In the controlled input-family study, integration reduces mean fold RMSE by {interpretation['rmse_reduction_controls']:.1%} relative to background controls and {interpretation['rmse_reduction_language']:.1%} relative to language/integration, the strongest individual family. These are fixed-SVR comparisons, not causal contributions or gains from the final tuning.</p>
+<p><strong>Individual predictions remain uncertain.</strong> {interpretation['within_one']:.1%} of regression predictions are within one Q11 point. The 0–6 and ten groups comprise {interpretation['extreme_fraction']:.1%} of respondents but contribute {interpretation['extreme_sse_fraction']:.1%} of squared error: the average score hides poorer performance at the extremes. Classification detects around two thirds of lower responses, with false alerts making up 43% of its lower predictions.</p>
+<p><strong>The tasks expose different limitations.</strong> Regression loses precision at the extremes; classification struggles around seven versus eight. Read <a href="results_interpretation.html">what the results mean</a> for the research-question answers, domain-versus-feature interpretation and practical implications.</p>
 <h2>The classification mistakes matter</h2>
 <img src="final_classification.png" alt="The final classifier detects {lower_ok} lower cases, misses {lower_missed} and produces {false_lower} false lower alerts">
 <p>The classifier recognizes {lower_ok} of {lower_ok + lower_missed} lower-satisfaction responses, while {false_lower} of its {lower_ok + false_lower} lower predictions are false alerts. Macro-F1 balances both groups; accuracy alone would hide how a majority-only model misses every lower response.</p>
 <h2>Scores near the boundary are difficult</h2>
 <img src="current_errors.png" alt="Recognition rates and regression MAE for actual score bands 0–6, 7, 8, 9 and 10">'''
     body += '<p>' + escape(interpretation_notes(audit)) + '</p>'
+    body += f'<p>The mistake rate at seven/eight is {interpretation["boundary_error_rate"]:.1%}, versus {interpretation["other_error_rate"]:.1%} at other scores. Errors concentrate near the chosen boundary even after accounting for how common those scores are. This does not validate eight as a clinical or assistance threshold.</p>'
     body += f'''<h2 id="method">A shared preparation and evaluation process</h2>
 <img src="workflow.svg" alt="Audited survey data split into training selection and a reserved, previously inspected test sample">
 <p>Special code 9 becomes missing only where the codebook defines non-applicability. Nominal inputs use a missing category and one-hot encoding; ordinal/numeric inputs use fitting-fold medians, missingness indicators and scaling. Age, combined residence duration, language skills and logged housing amounts are constructed explicitly.</p>

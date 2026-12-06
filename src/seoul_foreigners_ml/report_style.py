@@ -48,7 +48,7 @@ def write_page(path, title, body):
 
 
 def navigation(directory, current=None):
-    pages = [("index.html", "Project overview"), ("current_model_audit.html", "Variables and errors"),
+    pages = [("index.html", "Project overview"), ("results_interpretation.html", "What the results mean"), ("current_model_audit.html", "Variables and errors"),
              ("comparison.html", "Benchmark context")]
     links = [f'<a href="{target}">{label}</a>' for target, label in pages
              if target == current or (directory / target).exists()]

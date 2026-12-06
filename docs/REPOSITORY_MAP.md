@@ -18,6 +18,7 @@ report/
   oss_benchmark.json         Canonical selection / family-comparison evidence
   current_model_audit.json   Canonical importance / error / reproduction evidence
   CURRENT_MODEL_INTERPRETATION.md
+  RESULTS_INTERPRETATION.md   Research answers, error meaning and practical limits
   RELEASE_VALIDATION.md
   oss_demo/                  Offline demonstration and derived visual assets
 tests/                       Scientific-contract and documentation checks
@@ -38,6 +39,7 @@ results/, figures/           Ignored local notebook exports
 | `oss_benchmark.py` | Nested parameter selection, threshold tuning and matched-fold family study |
 | `current_audit.py` | Frozen-model reproduction and aggregate interpretation/error audit |
 | `portfolio_report.py` | Build the complete current-results demonstration |
+| `results_interpretation.py` | Connect aggregate findings to research questions and derive error/tradeoff contrasts |
 | `audit_report.py`, `oss_report.py`, `overview_figures.py` | Detailed interpretation, secondary comparisons and scientific figures |
 | `report_style.py`, `assets/` | Shared visual rules, local fonts and process SVG |
 

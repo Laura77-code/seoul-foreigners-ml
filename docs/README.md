@@ -6,6 +6,7 @@ Start with the project README for the problem, software and current results. Cho
 
 | Reader's question | Read next |
 | --- | --- |
+| What do the findings mean, and what remains uncertain? | [Results interpretation](../report/RESULTS_INTERPRETATION.md) |
 | How did the study work from start to finish? | [Detailed study guide](STUDY_GUIDE.md) |
 | How can I install, run or reproduce it? | [Reproduction instructions](REPRODUCING.md) |
 | Why were the technical choices made? | [Decisions and implementation evidence](PROJECT_DECISIONS.md) |

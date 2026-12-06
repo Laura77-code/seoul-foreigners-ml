@@ -1,4 +1,4 @@
-# Current model variables, errors and the professor's question
+# Current model variables and errors
 
 ### Current-configuration permutation importance
 
@@ -32,15 +32,11 @@ We shuffle the original column before preprocessing, including its missing entri
 
 ![Permutation importance of the current configurations](oss_demo/current_importance.png)
 
-### Professor's question: why are regression and classification different in the conclusion?
-
-**Short answer to say aloud:**
+### Why are regression and classification different in the conclusion?
 
 > Regression predicts the full satisfaction score, while classification separates scores below eight from scores of eight or higher. A variable can help with exact scores without helping as much at that boundary. We also use different models and metrics, so their importance rankings can differ without contradicting each other. Neither ranking proves causation.
 
-**Answer connected to our current results:**
-
-> The rankings can differ because the models answer different questions. Regression predicts the full Q11 score from zero to ten, while classification predicts whether Q11 is at least eight. A feature can help predict differences within one group without helping to separate the groups at that cutoff. We also use different estimators and importance metrics: histogram gradient boosting with an increase in RMSE, and a thresholded RBF-SVC with a decrease in macro-F1. In the current training-subset audit, Self-rated health (Q15) actually ranks first in both tasks: shuffling it increases RMSE by 0.051 and decreases macro-F1 by 0.018, on average. Rankings below it differ. These rankings describe reliance of the refitted current configurations, not causal effects or contradictory conclusions. Their magnitudes cannot be compared directly across the two metrics.
+The rankings can differ because the models answer different questions. Regression predicts the full Q11 score from zero to ten, while classification predicts whether Q11 is at least eight. A feature can help predict differences within one group without helping to separate the groups at that cutoff. We also use different estimators and importance metrics: histogram gradient boosting with an increase in RMSE, and a thresholded RBF-SVC with a decrease in macro-F1. In the current training-subset audit, Self-rated health (Q15) actually ranks first in both tasks: shuffling it increases RMSE by 0.051 and decreases macro-F1 by 0.018, on average. Rankings below it differ. These rankings describe reliance of the refitted current configurations, not causal effects or contradictory conclusions. Their magnitudes cannot be compared directly across the two metrics.
 
 The health-versus-Seoul-belonging example in the original ML slide described the earlier fixed benchmark. It should not be reused as the current ranking. Here health has the highest mean importance in both tasks, while Seoul belonging ranks second in classification. The small classification gap between health and belonging, relative to shuffle variability, does not establish a definitive ordering. Rankings may differ; they do not have to have different first-place variables.
 
@@ -76,7 +72,11 @@ For Q11 below eight, the correct-group rate is lower recall within that band. Fo
 
 Of the 54 missed lower responses, 39 have Q11=7, immediately below the label cutoff. Of the 89 false lower alerts, 72 have Q11=8, immediately above the cutoff. The largest group-level regression MAE is 1.656 points for Q11=10 (n=21). Counts depend on group size, so compare the rates as well. Positive mean prediction error means overestimation; negative means underestimation. These are descriptive results on a reused test set and did not trigger any model or cutoff changes.
 
+**What the errors mean:** Scores seven/eight have a 33.5% classification mistake rate (111/331), compared with 18.9% (32/169) at other scores. The boundary difficulty remains after accounting for group size: adjacent answers fall into different classes. Regression shows a different weakness: predictions are compressed toward the common middle/high scores. The 0–6 and ten bands account for 15.8% of respondents but 56.3% of total squared error. The overall MAE therefore hides much poorer prediction at the extremes. These patterns describe where the models fail; they do not establish the causes of those failures or justify changing the cutoff using test results.
+
 ![Current-model errors by actual satisfaction score](oss_demo/current_errors.png)
+
+The [results interpretation](RESULTS_INTERPRETATION.md) connects these errors to both research questions, the controlled theme comparisons and the limits of practical use.
 
 The numerical execution record is [current_model_audit.json](current_model_audit.json). The [complete interpretation report](CURRENT_MODEL_INTERPRETATION.md) includes all 41 feature rankings and the audit protocol. The [local HTML version](oss_demo/current_model_audit.html) runs from aggregate evidence without respondent data.
 

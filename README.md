@@ -10,7 +10,7 @@ The models capture useful patterns, with moderate individual predictive power. T
 
 **Current evidence:** test RMSE **0.993**, macro-F1 **0.696**, and **118/172** lower responses detected, with **89 false lower alerts**. The holdout had been inspected earlier, so these test results are exploratory. Nested training validation gives macro-F1 **0.690**.
 
-**Start here:** [Offline demonstration](report/oss_demo/index.html) · [Full study](docs/STUDY_GUIDE.md) · [Install and reproduce](docs/REPRODUCING.md) · [Current variables and errors](report/CURRENT_MODEL_INTERPRETATION.md) · [Verified team work](docs/CONTRIBUTIONS.md)
+**Start here:** [What the results mean](report/RESULTS_INTERPRETATION.md) · [Offline demonstration](report/oss_demo/index.html) · [Full study](docs/STUDY_GUIDE.md) · [Install and reproduce](docs/REPRODUCING.md) · [Current variables and errors](report/CURRENT_MODEL_INTERPRETATION.md) · [Verified team work](docs/CONTRIBUTIONS.md)
 
 The demonstration opens in a browser after download; GitHub's file viewer shows HTML source. The figures below are viewable directly on GitHub. No respondent data or network connection is needed to view the saved reports.
 
@@ -72,6 +72,16 @@ The regressor is 0.705 Q11 points away on average in absolute error. R²=0.240 m
 The classifier detects **118 of 172** lower responses and misses **54**. It also marks **89 high responses as lower**, so only 118/207 lower predictions are correct. Always predicting high would achieve 65.6% test accuracy and zero lower recall.
 
 The current numerical evidence is in [oss_benchmark.json](report/oss_benchmark.json) and [current_model_audit.json](report/current_model_audit.json). The complete model-context comparison is [secondary diagnostic material](report/oss_demo/comparison.html): the classification operating point is more balanced, while regression has no demonstrated improvement over the fixed integrated SVR.
+
+### What do these results actually mean?
+
+**Our measured circumstances contain complementary information.** In the same-fold, fixed-SVR comparison, combining the themes reduces mean fold RMSE by **14.1% relative to controls alone** and **5.2% relative to language/integration**, the strongest individual family. The combined measurements help beyond language and belonging alone. This is evidence about prediction with these inputs, not proof that each theme has an independent causal effect. It also does not mean Korean fluency is the single determinant: that family includes belonging and neighborhood connections.
+
+**The regressor approximates common scores better than the extremes.** Although **74.2%** of predictions are within one Q11 point, the 0–6 and ten bands represent **15.8% of respondents but 56.3% of total squared error**. It overestimates the low band and underestimates ten. An average MAE of 0.705 therefore does not mean equally good predictions for everyone; it hides a weakness in recognizing the full range of satisfaction.
+
+**The classifier identifies a meaningful pattern with a costly tradeoff.** It detects about two thirds of lower responses, but **43.0% of its lower predictions are false alerts**. Scores seven/eight have a **33.5%** mistake rate, versus **18.9%** for other scores. The difficulty is concentrated around our chosen label boundary even after accounting for group size. These labels cannot automatically identify who needs assistance.
+
+**The two tasks reveal different limits, rather than competing explanations.** Exact-score prediction struggles at the extremes; group prediction struggles near the cutoff. Health, Korean proficiency and belonging are signals used by the models. Their permutation rankings do not establish causes, direction of influence or intervention priorities. The [full interpretation](report/RESULTS_INTERPRETATION.md) connects the evidence to each research question and explains the remaining uncertainty.
 
 ## How the study works
 
@@ -142,7 +152,7 @@ Holding the algorithm and folds fixed isolates the input-family comparison from 
 | Controls + health/difficulties | 1.009 | 0.614 |
 | Integrated | **0.950** | **0.655** |
 
-Each family contributes predictive information under these configurations, and integration performs best among these input sets. This is not a unique causal contribution or a remove-one-theme experiment. The integrated logistic macro-F1 of 0.655 is distinct from the selected procedure's 0.690 because it uses a different fixed estimator and operating point.
+Each family adds predictive information beyond the five controls under these configurations, and integration performs best among these input sets. Input counts differ and the themes overlap, so this is not a unique causal contribution or a remove-one-theme experiment. The integrated logistic macro-F1 of 0.655 is distinct from the selected procedure's 0.690 because it uses a different fixed estimator and operating point. A weaker economic-family score does not establish that economic circumstances are unimportant; it describes the particular measurements, coding and model used here.
 
 ### What individual inputs contribute
 
@@ -162,7 +172,7 @@ These 400 rows had contributed to the earlier selection using all 2,000 training
 
 > Regression predicts the full score; classification separates scores below eight from scores of eight or higher. A variable can help with exact scores without helping as much at the boundary. We also use different estimators and metrics, so their rankings can differ without contradiction. Neither ranking proves causation.
 
-An example from our data: among 21 respondents who answered ten, the regressor averages **8.344**, while the separate classifier correctly labels **19 as high**. Exact-score error can be large while group recognition succeeds. The classifier is not created by thresholding regression predictions. In the current audit, both tasks actually rank health first; the old slide's different first-place features describe the earlier benchmark. The [professor-question explanation](report/CURRENT_MODEL_INTERPRETATION.md#professors-question-why-are-regression-and-classification-different-in-the-conclusion) connects both versions carefully.
+An example from our data: among 21 respondents who answered ten, the regressor averages **8.344**, while the separate classifier correctly labels **19 as high**. Exact-score error can be large while group recognition succeeds. The classifier is not created by thresholding regression predictions. In the current audit, both tasks actually rank health first; the old slide's different first-place features describe the earlier benchmark. [Why are regression and classification different in the conclusion?](report/CURRENT_MODEL_INTERPRETATION.md#why-are-regression-and-classification-different-in-the-conclusion) explains the distinction using the current results.
 
 ### Reading the metrics
 
@@ -171,6 +181,8 @@ An example from our data: among 21 respondents who answered ten, the regressor a
 ## Conclusions and limitations
 
 **Several measured aspects of settling in provide complementary predictive information.** Language/integration is the strongest individual family in the specified matched-fold study, while the integrated input set performs best. Current permutation reliance also highlights health, language skills and belonging. These are sample-level predictive findings, not a causal explanation of satisfaction.
+
+**Our answer is therefore multidimensional, with a clear boundary on what we can infer.** Combining measured circumstances helps predict satisfaction, but the information and models are insufficient for dependable individual screening. The low/upper-score regression errors and near-boundary classification mistakes explain that limit concretely. The [results interpretation](report/RESULTS_INTERPRETATION.md) gives the complete answers to both research questions.
 
 The models leave substantial individual uncertainty. The classifier improves the balance of errors at the selected operating point, but produces false alerts; its ROC-AUC changes little from the fixed benchmark. Regression tuning did not establish improvement over fixed integrated SVR. The reused test, one self-reported cross-sectional wave, unweighted evaluation, conditional missingness and absence of a subgroup fairness audit limit generalization. Fresh-wave validation, repeated interpretation and encoding/missingness sensitivity are useful next studies.
 

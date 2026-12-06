@@ -7,7 +7,7 @@ from pathlib import Path
 
 from seoul_foreigners_ml.current_audit import assert_reproduced, frozen_model, summarize_errors
 from seoul_foreigners_ml.feature_sets import FAMILIES
-from seoul_foreigners_ml.audit_report import professor_answer
+from seoul_foreigners_ml.audit_report import why_tasks_differ
 
 
 def test_frozen_classifier_retains_saved_cutoff_without_search():
@@ -74,8 +74,8 @@ def test_public_audit_is_consistent_with_the_published_models_and_error_totals()
     assert sum(row["wrong_class_predictions"] for row in unsuppressed if row["actual_class"] == 1) == 89
 
 
-def test_professor_answer_does_not_force_different_first_place_features():
+def test_task_explanation_does_not_force_different_first_place_features():
     shared = {"permutation_importance": [{"feature": "Q15", "importance_mean": .02}]}
-    answer = professor_answer({"tasks": {"regression": shared, "classification": shared}})
+    answer = why_tasks_differ({"tasks": {"regression": shared, "classification": shared}})
     assert "actually ranks first in both tasks" in answer
     assert "not causal effects" in answer

@@ -28,6 +28,7 @@ def verify_structure() -> None:
         'docs/methodology/change_log.md',
         'src/seoul_foreigners_ml/team_experiments.py',
         'report/current_model_audit.json', 'report/CURRENT_MODEL_INTERPRETATION.md',
+        'report/RESULTS_INTERPRETATION.md',
     ] + [f'notebooks/{name}.ipynb' for name in NAMES]
     missing = [p for p in required if not (ROOT / p).is_file()]
     assert not missing, f'Missing project files: {missing}'
