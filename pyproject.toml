@@ -27,7 +27,7 @@ seoul-survey-audit-report = "seoul_foreigners_ml.audit_report:main"
 seoul-survey-build = "seoul_foreigners_ml.portfolio_report:main"
 
 [tool.setuptools.package-data]
-seoul_foreigners_ml = ["assets/*.svg", "assets/fonts/*.ttf", "assets/fonts/*OFL.txt"]
+seoul_foreigners_ml = ["assets/*.svg", "assets/*.txt", "assets/fonts/*.ttf", "assets/fonts/*OFL.txt"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

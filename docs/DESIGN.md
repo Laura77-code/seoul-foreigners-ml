@@ -24,4 +24,6 @@ Pages use editorial sections, anchored navigation, readable paragraphs, accessib
 
 Run `seoul-survey-build` to regenerate the data figures, HTML pages and feature-to-target SVG. The validated workflow SVG is a packaged static asset; its editable candidate and source links support review. [Archify](https://github.com/tt-a1i/archify), Apache-2.0, is an authoring tool; its browser runtime is not required to use this demonstration.
 
+The [Archify export attribution and Apache-2.0 license](diagrams/ARCHIFY-LICENSE.txt) are included in the source and packaged assets.
+
 Font sources: [Plus Jakarta Sans](https://github.com/google/fonts/tree/main/ofl/plusjakartasans) and [Fraunces](https://github.com/google/fonts/tree/main/ofl/fraunces), distributed under their included SIL Open Font License texts in `src/seoul_foreigners_ml/assets/fonts/`. Font licenses are distinct from the MIT project code license.
