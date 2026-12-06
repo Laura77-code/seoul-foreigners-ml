@@ -2,6 +2,8 @@
 import argparse
 from html import escape
 import json
+import os
+import re
 from pathlib import Path
 from textwrap import fill
 
@@ -9,6 +11,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+
+from .report_style import plot_style, write_page
 
 
 LABELS = {
@@ -204,7 +208,7 @@ The numerical execution record is [current_model_audit.json](report/current_mode
 
 def figures(result, output):
     output.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
+    plot_style()
     fig, axes = plt.subplots(1, 2, figsize=(14, 6), layout="constrained")
     for ax, task, title in zip(axes, ["regression", "classification"],
                                ["Regression: increase in RMSE", "Classification: decrease in macro-F1"]):
@@ -241,9 +245,9 @@ def figures(result, output):
     plt.close(fig)
 
 
-def render(result_path, output, readme=None):
+def render(result_path, output, readme=None, assets_dir=None):
     result = json.loads(result_path.read_text(encoding="utf-8"))
-    assets = output / "oss_demo"
+    assets = assets_dir if assets_dir is not None else output / "oss_demo"
     figures(result, assets)
     summary = excerpt(result)
     full = summary.replace("report/oss_demo/", "oss_demo/").replace("](report/", "](")
@@ -259,34 +263,30 @@ def render(result_path, output, readme=None):
             rows.append(f"<tr><td>{escape(row['q11_band'])}</td><td>{row['n']}</td>"
                         f"<td>{row['correct_class_rate']:.1%}</td><td>{row['wrong_class_predictions']}</td>"
                         f"<td>{row['mae']:.3f}</td><td>{row['mean_prediction_error']:+.3f}</td></tr>")
-    html = """<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Current models: variables and errors</title><style>
-body{font:17px/1.65 system-ui,sans-serif;margin:0;background:#f4f7f9;color:#203247}
-main{max-width:1180px;margin:auto;padding:32px 24px}img{width:100%;height:auto;background:white}
-table{width:100%;border-collapse:collapse;background:white}th,td{padding:10px;text-align:left;border-bottom:1px solid #d9e2e8}
-blockquote{border-left:4px solid #0f766e;margin:24px 0;padding:0 20px}p{max-width:95ch}
-</style><main><h1>Current models: variables and errors</h1>
-<p>Model settings and the classifier cutoff were frozen. The original test metrics were reproduced.
-No search or model changes followed the error analysis.</p>
-<h2>Permutation importance of current configurations</h2>
-<p>For interpretation, estimators were refit on 1,600 training respondents and assessed on 400 other training respondents.
-The same 400 had contributed to earlier setting/cutoff selection: interpretation is conditional and exploratory.
-Bars show mean deterioration; error bars show shuffle SD, not confidence intervals. No test rows enter importance.</p>
-<img src="current_importance.png" alt="Separate RMSE and macro-F1 permutation importances">
-<h2>Why can regression and classification have different conclusions?</h2><blockquote>"""
-    html += escape(professor_answer(result)) + "</blockquote><h2>Which scores are difficult to predict?</h2>"
-    html += "<p>" + escape(interpretation_notes(result)) + "</p>"
-    html += "<table><tr><th>Actual Q11</th><th>n</th><th>Correct group</th><th>Wrong group</th><th>MAE</th><th>Mean prediction error</th></tr>"
-    html += "".join(rows) + "</table><img src=\"current_errors.png\" alt=\"Aggregate errors by actual score band\">"
-    html += "<p>For lower bands, correct-group rate is lower recall; for high bands, high recall. "
-    html += "Groups under ten are suppressed. All results are aggregate; no individual predictions are exported.</p></main></html>"
-    (assets / "current_model_audit.html").write_text(html, encoding="utf-8")
+    body = "<h1>What the models use, and where they fail</h1>"
+    body += "<p class=\"lead\">An interpretation of the current model configurations, with frozen settings and an error audit of the reused test sample.</p>"
+    body += "<h2>Which information do the models rely on?</h2><p>For interpretation, estimators were refit on 1,600 training respondents and evaluated on 400 other training respondents. Each original input was shuffled 20 times. No test rows entered permutation importance.</p>"
+    body += "<p class=\"context\">The 400 rows contributed to earlier setting/cutoff selection. This is conditional exploratory interpretation, not independent validation. Error bars show shuffle SD, not confidence intervals. Magnitudes use different units in the two tasks.</p>"
+    body += '<img src="current_importance.png" alt="RMSE increases for regression and macro-F1 decreases for classification, with shuffle variation">'
+    body += "<h2>Why can regression and classification tell different stories?</h2><blockquote>" + escape(professor_answer(result)) + "</blockquote>"
+    body += "<p>Regression retains score differences within each group. Classification focuses on a boundary at Q11=8. A feature can help distinguish eight from nine without helping to separate seven from eight. The classifier is trained separately; it does not threshold the regressor's predictions.</p>"
+    body += "<h2>Which scores are difficult to predict?</h2><p>" + escape(interpretation_notes(result)) + "</p>"
+    body += '<div class="table-wrap"><table><thead><tr><th>Actual Q11</th><th>n</th><th>Correct group</th><th>Wrong group</th><th>MAE (points)</th><th>Mean error (points)</th></tr></thead><tbody>'
+    body += "".join(rows) + '</tbody></table></div><img src="current_errors.png" alt="Classification recognition and regression absolute error by actual satisfaction score band">'
+    body += "<p class=\"context\">For lower bands, correct-group rate is lower recall; for high bands, high recall. Positive mean error indicates overestimation. Groups under ten are suppressed. All results are aggregate.</p>"
+    body += "<h2>What these rankings do not establish</h2><p>Permutation importance includes the information in the answer and its missingness pattern. Correlated inputs can share information. Rankings measure fitted-model reliance, not causal effects, direction of influence or policy priority.</p>"
+    write_page(assets / "current_model_audit.html", "Current variables and model errors", body)
     if readme is not None:
         text = readme.read_text(encoding="utf-8")
         start, end = "<!-- CURRENT-MODEL-AUDIT:START -->", "<!-- CURRENT-MODEL-AUDIT:END -->"
         if text.count(start) != 1 or text.count(end) != 1:
             raise ValueError("README must contain exactly one current-audit marker pair")
+        def relative_link(match):
+            target = match.group(1)
+            if target.startswith(("http:", "https:", "#")):
+                return match.group(0)
+            return "](" + Path(os.path.relpath(Path.cwd() / target, readme.resolve().parent)).as_posix() + ")"
+        summary = re.sub(r"\]\(([^)]+)\)", relative_link, summary)
         before, tail = text.split(start)
         _, after = tail.split(end)
         readme.write_text(before + start + "\n\n" + summary + "\n" + end + after, encoding="utf-8")
@@ -297,7 +297,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=Path("report/current_model_audit.json"))
     parser.add_argument("--output", type=Path, default=Path("report"))
-    parser.add_argument("--update-readme", type=Path)
+    parser.add_argument("--update-guide", "--update-readme", dest="update_readme", type=Path, help="Update the tagged audit section in a study guide")
     args = parser.parse_args()
     render(args.results, args.output, args.update_readme)
 

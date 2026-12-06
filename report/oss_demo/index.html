@@ -1,54 +1,46 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seoul Survey · Validation report</title>
-<style>
-body{font:17px/1.6 system-ui,sans-serif;color:#203247;background:#f4f7f9;margin:0}
-main{max-width:1100px;margin:auto;padding:40px 24px}h1{font-size:36px;line-height:1.2}
-h2{margin-top:40px}img{width:100%;height:auto;background:white;border-radius:8px}
-table{border-collapse:collapse;width:100%;background:white}
-th,td{padding:12px;text-align:left;border-bottom:1px solid #d9e2e8}
-td{text-align:right}pre{white-space:pre-wrap;background:#e6eef1;padding:20px}
-p{max-width:85ch}.note{border-left:4px solid #0f766e;padding-left:16px}
-</style><main><h1>Life satisfaction among foreign residents in Seoul</h1>
-<p>Compare a fixed benchmark with a model-selection procedure tested using nested cross-validation.
-This report runs entirely from saved aggregate results.</p>
-<h2>Does model selection improve validation performance?</h2>
-<img src="validation.png" alt="Fixed versus selected model procedures on nested validation RMSE, macro-F1 and lower recall">
-<p>Error bars show fold standard deviations. They describe variation across folds and provide no significance test.</p>
-<h2>What happens to the actual test errors?</h2>
-<p class="note">These 500 test respondents were inspected in earlier development.
-Scores are an exploratory comparison. No fresh independent sample has been evaluated.</p>
-<table><tr><th>Metric</th><th>Fixed benchmark</th><th>Selected procedure</th></tr><tr><th>Regression RMSE (lower is better)</th><td>0.996</td><td>0.993</td></tr><tr><th>Regression MAE (lower is better)</th><td>0.706</td><td>0.705</td></tr><tr><th>Regression R² (higher is better)</th><td>0.235</td><td>0.240</td></tr><tr><th>Classification macro-F1 (higher is better)</th><td>0.678</td><td>0.696</td></tr><tr><th>Lower-group recall (higher is better)</th><td>0.453</td><td>0.686</td></tr><tr><th>Lower-group precision (higher is better)</th><td>0.672</td><td>0.570</td></tr><tr><th>Classification accuracy (higher is better)</th><td>0.736</td><td>0.714</td></tr><tr><th>Classification ROC-AUC (higher is better)</th><td>0.751</td><td>0.753</td></tr></table>
-<img src="confusion.png" alt="Confusion matrices for the fixed and selected classifiers">
-<h2>What does each feature family add beyond background controls?</h2>
-<p>These comparisons use fixed RBF-SVR for regression and fixed balanced logistic regression for classification.
-Each family includes the same five controls and uses the same training folds.
-The estimates answer a different question from selecting a separate algorithm for every family.</p>
-<table><tr><th>Input family</th><th>Input count</th><th>CV RMSE</th><th>CV macro-F1</th></tr><tr><th>Controls</th><td>5</td><td>1.106</td><td>0.559</td></tr><tr><th>Language</th><td>14</td><td>1.002</td><td>0.633</td></tr><tr><th>Economic</th><td>14</td><td>1.035</td><td>0.608</td></tr><tr><th>Health</th><td>23</td><td>1.009</td><td>0.614</td></tr><tr><th>Integrated</th><td>41</td><td>0.950</td><td>0.655</td></tr></table>
-<h2>How was the procedure evaluated?</h2>
-<p>For each outer fold, inner validation selects model settings. Classification also chooses a score
-threshold using only that outer fold's fitting sample. The untouched outer validation rows evaluate
-the complete procedure. The final choices are refit on the 2,000 training respondents.</p>
-<h2>Selected configurations</h2><pre>{
-  &quot;regression&quot;: {
-    &quot;estimator&quot;: &quot;HistGradientBoostingRegressor&quot;,
-    &quot;parameters&quot;: {
-      &quot;model__l2_regularization&quot;: 1.0,
-      &quot;model__max_leaf_nodes&quot;: 15
-    },
-    &quot;inner_selection_score&quot;: -0.9509228969685829
-  },
-  &quot;classification&quot;: {
-    &quot;estimator&quot;: &quot;SVC&quot;,
-    &quot;parameters&quot;: {
-      &quot;model__C&quot;: 1.0,
-      &quot;model__class_weight&quot;: &quot;balanced&quot;,
-      &quot;model__gamma&quot;: &quot;scale&quot;
-    },
-    &quot;inner_selection_score&quot;: 0.693660478984183,
-    &quot;threshold&quot;: -0.04167558109060865
-  }
-}</pre>
-<p>Interpretation · These are associations in self-reported survey responses.
-A score below eight is a project label. Individual assistance decisions require stronger evidence.
-See the repository README for data access, references, contribution history and code license.</p></main></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seoul Survey: complete project demonstration</title><style>
+@font-face{font-family:Jakarta;src:url('assets/fonts/jakarta.ttf');font-weight:200 800;font-display:swap}
+@font-face{font-family:Fraunces;src:url('assets/fonts/fraunces.ttf');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#0f172a;--muted:#475569;--teal:#0f766e;--orange:#c2410c;--line:#cbd5e1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#f8fafc;color:var(--ink);font:16px/1.75 Jakarta,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 32px 64px}nav{display:flex;gap:12px 24px;flex-wrap:wrap;padding:0 0 24px;border-bottom:1px solid var(--line)}
+a{color:var(--teal);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:5px}
+::selection{background:#ccfbf1;color:#0f172a}h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.18;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(38px,5.3vw,66px);max-width:20ch;margin:42px 0 22px}h2{font-size:clamp(28px,3.2vw,40px);margin:56px 0 18px}h3{font-size:19px;line-height:1.4;margin:32px 0 14px}
+p,li{max-width:76ch}.lead{font-size:19px;line-height:1.65;max-width:72ch}.context{color:var(--muted);font-size:14px;max-width:85ch}
+img{display:block;width:100%;height:auto;margin:24px 0 12px;background:white}figure{margin:24px 0}figcaption{color:var(--muted);font-size:14px;max-width:85ch}
+.visual-scroll{overflow-x:auto}.visual-scroll figcaption{padding:4px 0 10px}.visual-scroll img{margin-top:0}
+.table-wrap{overflow-x:auto;margin:24px 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:white}th,td{padding:13px 16px;text-align:left;border-bottom:1px solid #e2e8f0;vertical-align:top}thead th{border-bottom:2px solid var(--teal);font-weight:700}tbody th{font-weight:500}td.num{text-align:right;white-space:nowrap}
+blockquote{margin:28px 0;padding:0 24px;border-left:1px solid var(--teal);font-size:18px;max-width:80ch}
+pre{overflow:auto;padding:22px;background:#0f172a;color:#e2e8f0;border-radius:4px;line-height:1.65;font-size:14px}code{font-family:Consolas,monospace}p code,li code{font-size:.91em;background:#e2e8f0;padding:2px 5px}
+details{border-top:1px solid var(--line);padding:18px 0}summary{cursor:pointer;font-weight:700}footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:start}.split h2{margin-top:32px}.notice{background:#f0fdfa;padding:20px 24px;margin:24px 0}.notice p{margin:0}
+@media(max-width:680px){main{padding:22px 18px 40px}nav{font-size:14px;gap:10px 16px}.split{grid-template-columns:1fr;gap:0}th,td{padding:10px 12px}h1{margin-top:30px}.lead{font-size:17px}blockquote{padding-left:16px;font-size:17px}.visual-scroll img{min-width:1000px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><main><nav aria-label="Report navigation"><a href="index.html">Project overview</a><a href="current_model_audit.html">Variables and errors</a><a href="comparison.html">Benchmark context</a><a href="https://github.com/Laura77-code/seoul-foreigners-ml">Source and full study</a></nav><h1>Life satisfaction among foreign residents in Seoul</h1>
+<p class="lead">What can language, material conditions and health tell us about reported satisfaction when living abroad?</p>
+<p>We built a questionnaire-aware Python research toolkit around the 2025 Seoul Survey: 2,500 respondents, 41 inputs, shared preprocessing, controlled experiments, nested model selection and an audit of the mistakes.</p>
+<p><a href="#results">Read the results</a> · <a href="#method">Follow the process</a> · <a href="current_model_audit.html">Explore variables and errors</a></p>
+<figure class="visual-scroll"><img src="overview.svg" alt="Three thematic input families plus shared controls support score regression and binary classification"><figcaption><a href="overview.svg">Open figure at full resolution</a> · Pan horizontally on narrow screens.</figcaption></figure>
+<h2 id="results">Useful patterns, with substantial individual uncertainty</h2>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Outer CV: mean ± fold SD</th><th>Reused test, n=500</th></tr></thead><tbody><tr><th scope="row">Regression RMSE · Q11 points ↓</th><td class="num">0.952 ± 0.034</td><td class="num">0.993</td></tr><tr><th scope="row">Regression MAE · Q11 points ↓</th><td class="num">0.713 ± 0.027</td><td class="num">0.705</td></tr><tr><th scope="row">Regression R² ↑</th><td class="num">0.287 ± 0.025</td><td class="num">0.240</td></tr><tr><th scope="row">Classification macro-F1 ↑</th><td class="num">0.690 ± 0.011</td><td class="num">0.696</td></tr><tr><th scope="row">Lower-satisfaction recall ↑</th><td class="num">0.672 ± 0.060</td><td class="num">0.686</td></tr><tr><th scope="row">Lower-satisfaction precision ↑</th><td class="num">0.568 ± 0.024</td><td class="num">0.570</td></tr></tbody></table></div><p class="context">CV estimates the complete selection procedure; the test evaluates the final training-selected configurations. Fold SD is descriptive variability. These are different evaluation settings, not repeated measurements of one fitted object.</p>
+<div class="notice"><p><strong>Previously inspected holdout.</strong> Test respondents were excluded from fitting and this extension's search, but their results were consulted in earlier project work. New respondents are needed for independent confirmation.</p></div>
+<h2>The classification mistakes matter</h2>
+<figure class="visual-scroll"><img src="final_classification.png" alt="The final classifier detects 118 lower cases, misses 54 and produces 89 false lower alerts"><figcaption><a href="final_classification.png">Open figure at full resolution</a> · Pan horizontally on narrow screens.</figcaption></figure>
+<p>The classifier recognizes 118 of 172 lower-satisfaction responses, while 89 of its 207 lower predictions are false alerts. Macro-F1 balances both groups; accuracy alone would hide how a majority-only model misses every lower response.</p>
+<h2>Scores near the boundary are difficult</h2>
+<figure class="visual-scroll"><img src="current_errors.png" alt="Recognition rates and regression MAE for actual score bands 0–6, 7, 8, 9 and 10"><figcaption><a href="current_errors.png">Open figure at full resolution</a> · Pan horizontally on narrow screens.</figcaption></figure><p>Of the 54 missed lower responses, 39 have Q11=7, immediately below the label cutoff. Of the 89 false lower alerts, 72 have Q11=8, immediately above the cutoff. The largest group-level regression MAE is 1.656 points for Q11=10 (n=21). Counts depend on group size, so compare the rates as well. Positive mean prediction error means overestimation; negative means underestimation. These are descriptive results on a reused test set and did not trigger any model or cutoff changes.</p><h2 id="method">A shared preparation and evaluation process</h2>
+<figure class="visual-scroll"><img src="workflow.svg" alt="Audited survey data split into training selection and a reserved, previously inspected test sample"><figcaption><a href="workflow.svg">Open figure at full resolution</a> · Pan horizontally on narrow screens.</figcaption></figure>
+<p>Special code 9 becomes missing only where the codebook defines non-applicability. Nominal inputs use a missing category and one-hot encoding; ordinal/numeric inputs use fitting-fold medians, missingness indicators and scaling. Age, combined residence duration, language skills and logged housing amounts are constructed explicitly.</p>
+<p>Five outer folds evaluate selection within three inner folds. Classification settings and its prediction cutoff are chosen using training CV macro-F1. The final histogram gradient boosting regressor and balanced RBF-SVC are fitted on all 2,000 training rows.</p>
+<h2>What each theme contributes</h2><figure class="visual-scroll"><img src="feature_families.png" alt="Each feature family improves prediction over shared controls under fixed comparison algorithms"><figcaption><a href="feature_families.png">Open figure at full resolution</a> · Pan horizontally on narrow screens.</figcaption></figure>
+<p>Language/integration is the strongest individual input family in this matched-fold study. The integrated input set performs best under the specified fixed algorithms. This measures predictive information, not unique causal contributions.</p>
+<h2>Different tasks can yield different interpretations</h2>
+<p>Regression predicts the full score; classification separates scores below eight from scores of eight or higher. For the 21 respondents who answered ten, the regressor averages 8.344, yet the separate classifier recognizes 19 as high. Group recognition can succeed while exact-score prediction remains imperfect.</p>
+<p>In the current conditional permutation audit, self-rated health has the highest mean importance in both tasks. Korean proficiency is second in regression and Seoul belonging second in classification. Read the <a href="current_model_audit.html">current audit</a> for units, shuffle variability and limitations.</p>
+<h2>Reproduce this demonstration</h2><pre><code>python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pip install --no-deps .
+seoul-survey-build
+python -m pytest -q</code></pre>
+<p>The demonstration reads saved aggregate evidence and uses no network or private survey data. Model fitting requires the separately obtained workbook. The source README links the full study, exact variables, development history, attribution and license.</p><footer>2025 Seoul Survey · Aggregate research results · Code: MIT. Self-reported associations and model reliance do not establish causal effects. Test results use a previously inspected holdout.</footer></main></body></html>

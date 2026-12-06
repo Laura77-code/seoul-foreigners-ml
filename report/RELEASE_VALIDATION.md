@@ -1,6 +1,6 @@
 # Release validation: current ML and OSS submission
 
-Prepared for the December 6, 2026 OSS deadline. Software version: **0.3.0**.
+Prepared for the December 6, 2026 OSS deadline. Documentation/reporting release: **0.4.0**. The canonical numerical benchmark and current-model audit are unchanged from the validated 0.3.0 execution.
 
 ## 1. Clean, pinned environment
 
@@ -42,7 +42,7 @@ The test set had been inspected before this release. Its error analysis is descr
 
 ## 5. Software checks and reports
 
-The clean local suite completed with **18 passed, 1 skipped**. The skipped test needs the private raw workbook, which is deliberately absent from the public checkout. Checks include fixed-cutoff behavior, target exclusion, metric orientation, aggregate error totals, small-group suppression and consistency between the current audit and the original saved evidence.
+The local suite completed with **20 passed, 1 skipped**. The skipped test needs the private raw workbook, which is deliberately absent from the public checkout. Checks include fixed-cutoff behavior, target exclusion, metric orientation, aggregate error totals, small-group suppression, documentation/assets and consistency between the current audit and the original saved evidence.
 
 All six notebook files passed notebook-format and Python-code syntax checks. This is not a claim that CI re-executed the private-data notebooks.
 
@@ -54,12 +54,13 @@ python -m pip install --no-deps .
 python -m pip check
 python -m pytest -q
 python scripts/verify_release.py
-seoul-survey-report --output build/demo
-python scripts/build_readme_figures.py --output build/readme
-seoul-survey-audit-report --output build/audit
+seoul-survey-build --output build/demo
+python scripts/check_documentation.py
 ```
 
 The CI workflow runs these public checks on Windows and Linux with Python 3.12. See [GitHub Actions](https://github.com/Laura77-code/seoul-foreigners-ml/actions/workflows/ci.yml) for the actual status of the submitted commit. The generated figures were also visually inspected for labels, metric units and layout.
+
+The report interface was checked at 1440px desktop and 390px mobile widths. All three pages loaded their local fonts and figures without browser errors or page-level horizontal overflow. Figures can be opened at full resolution and panned on narrow screens. The workflow diagram passed Archify schema, source-reference, artifact and browser gates. These presentation checks do not add new predictive evidence.
 
 ## 6. Submission identity
 

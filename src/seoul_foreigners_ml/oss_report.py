@@ -9,10 +9,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from .report_style import plot_style, write_page
+
 def render(result_path, output):
     result = json.loads(result_path.read_text(encoding="utf-8"))
     output.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
+    plot_style()
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), layout="constrained")
     for ax, task, metric, title in [
         (axes[0], "regression", "rmse", "Nested CV RMSE · lower is better"),
@@ -108,8 +110,11 @@ the complete procedure. The final choices are refit on the 2,000 training respon
 <p>Interpretation · These are associations in self-reported survey responses.
 A score below eight is a project label. Individual assistance decisions require stronger evidence.
 See the repository README for data access, references, contribution history and code license.</p></main></html>"""
-    (output / "index.html").write_text(page, encoding="utf-8")
-    print("Generated index.html, validation.png, and confusion.png in the output directory.")
+    body = page[page.index("<h1>"):page.index("</main>")]
+    body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
+    write_page(output / "comparison.html", "Benchmark context and validation", body)
+    print("Generated comparison.html and benchmark-context figures.")
+
 
 
 def main():

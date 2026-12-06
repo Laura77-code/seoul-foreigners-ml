@@ -23,10 +23,11 @@ RESULT_STEMS = ['02_language','03_economic','04_health','05_global']
 def verify_structure() -> None:
     required = [
         'README.md', 'CONTRIBUTING.md', 'LICENSE',
-        'PROJECT_CONTRACT.md','MODEL_CONFIG.md',
-        'findings/METHODOLOGY_CHANGELOG.md',
+        'docs/STUDY_GUIDE.md', 'docs/REPRODUCING.md',
+        'docs/methodology/project_contract.md','docs/methodology/fixed_benchmark_models.md',
+        'docs/methodology/change_log.md',
         'src/seoul_foreigners_ml/team_experiments.py',
-        'report/FINAL_REPORT_DRAFT.md',
+        'report/current_model_audit.json', 'report/CURRENT_MODEL_INTERPRETATION.md',
     ] + [f'notebooks/{name}.ipynb' for name in NAMES]
     missing = [p for p in required if not (ROOT / p).is_file()]
     assert not missing, f'Missing project files: {missing}'

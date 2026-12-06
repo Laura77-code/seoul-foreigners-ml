@@ -4,12 +4,12 @@ We welcome documented, reproducible improvements to this educational research co
 
 ## Workflow
 
-1. Read `README.md`, `PROJECT_CONTRACT.md`, `MODEL_CONFIG.md`, and the relevant `findings/*.md`.
+1. Read `README.md`, `docs/STUDY_GUIDE.md`, `docs/REPRODUCING.md` and `docs/PROJECT_DECISIONS.md`. The methodology files document the original fixed benchmark; current selections are recorded in `report/oss_benchmark.json`.
 2. Clone and set up the environment, obtain the dataset **locally**, run notebooks 00 and 01.
 3. Create a task-focused branch: `git switch -c feature/<topic>`.
 4. Change only the relevant analysis/code/files. Keep `Q11`/`high_satisfaction`, shared IDs, 5-fold training CV, and model-selection criteria unchanged unless a formal methodology change is documented.
 5. Run `python -m pytest -q` and `python scripts/verify_release.py --with-data` (when local data available).
-6. Run affected notebooks top to bottom locally, regenerate aggregate CSVs, and update `findings/NN_*.md` with evidence. Clear execution outputs before publication to avoid sharing respondent previews. For the OSS extension, run `seoul-survey-report` to check the public demo; fitting requires local private data.
+6. Run affected notebooks locally and update the appropriate current documentation with evidence. Clear execution outputs before publication. Run `seoul-survey-build` and `python scripts/check_documentation.py` to regenerate and verify the public presentation; fitting requires local private data. Keep historical findings in `docs/archive/` clearly labeled.
 7. Open a Pull Request, describe the change, scientific rationale, before/after tests, affected outputs, and potential data-leakage risks.
 8. Obtain peer review; merge into `main` only once checks pass.
 

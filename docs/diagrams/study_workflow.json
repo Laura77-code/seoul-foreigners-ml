@@ -1,0 +1,182 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Survey preparation, training and evaluation",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-seoul-study-20261206/study-workflow.html",
+    "legend": {
+      "mode": "hidden"
+    },
+    "repository": {
+      "url": "https://github.com/Laura77-code/seoul-foreigners-ml.git",
+      "revision": "c08bc43d06d80aa65027c58dec3db27a638f3fdc"
+    }
+  },
+  "lanes": [
+    {
+      "id": "prepare",
+      "label": "Data preparation"
+    },
+    {
+      "id": "training",
+      "label": "Training data only"
+    },
+    {
+      "id": "evidence",
+      "label": "Exploratory test evaluation"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "survey",
+      "lane": "prepare",
+      "col": 0,
+      "type": "database",
+      "label": "Seoul Survey",
+      "sublabel": "2,500 respondents",
+      "sources": [
+        {
+          "path": "src/seoul_foreigners_ml/team_experiments.py",
+          "line": 35,
+          "end_line": 44
+        }
+      ]
+    },
+    {
+      "id": "prepare",
+      "lane": "prepare",
+      "col": 1,
+      "type": "backend",
+      "label": "Audit and prepare",
+      "sublabel": "41 inputs; fixed split",
+      "sources": [
+        {
+          "path": "notebooks/01_preprocessing.ipynb",
+          "line": 957,
+          "end_line": 965
+        }
+      ]
+    },
+    {
+      "id": "holdout",
+      "lane": "prepare",
+      "col": 3,
+      "type": "database",
+      "label": "500 test rows",
+      "sublabel": "Previously inspected",
+      "sources": [
+        {
+          "path": "src/seoul_foreigners_ml/oss_benchmark.py",
+          "line": 103,
+          "end_line": 116
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "lane": "training",
+      "col": 1,
+      "type": "backend",
+      "label": "Training selection",
+      "sublabel": "5 outer / 3 inner folds",
+      "sources": [
+        {
+          "path": "src/seoul_foreigners_ml/oss_benchmark.py",
+          "line": 119,
+          "end_line": 135
+        }
+      ]
+    },
+    {
+      "id": "refit",
+      "lane": "training",
+      "col": 2,
+      "type": "backend",
+      "label": "Final refit",
+      "sublabel": "2,000 training rows",
+      "sources": [
+        {
+          "path": "src/seoul_foreigners_ml/oss_benchmark.py",
+          "line": 134,
+          "end_line": 143
+        }
+      ]
+    },
+    {
+      "id": "evaluate",
+      "lane": "evidence",
+      "col": 3,
+      "type": "backend",
+      "label": "Evaluate",
+      "sublabel": "Scores and group errors",
+      "sources": [
+        {
+          "path": "src/seoul_foreigners_ml/oss_benchmark.py",
+          "line": 138,
+          "end_line": 143
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "lane": "evidence",
+      "col": 4,
+      "type": "database",
+      "label": "Aggregate evidence",
+      "sublabel": "JSON, tables and plots",
+      "sources": [
+        {
+          "path": "src/seoul_foreigners_ml/oss_benchmark.py",
+          "line": 169,
+          "end_line": 185
+        }
+      ]
+    }
+  ],
+  "mainPath": [
+    "survey",
+    "prepare",
+    "nested",
+    "refit",
+    "evaluate",
+    "results"
+  ],
+  "edges": [
+    {
+      "from": "survey",
+      "to": "prepare"
+    },
+    {
+      "from": "prepare",
+      "to": "nested",
+      "label": "2,000 rows"
+    },
+    {
+      "from": "prepare",
+      "to": "holdout",
+      "label": "Reserve test IDs"
+    },
+    {
+      "from": "nested",
+      "to": "refit",
+      "label": "Select settings"
+    },
+    {
+      "from": "refit",
+      "to": "evaluate",
+      "label": "Predict"
+    },
+    {
+      "from": "holdout",
+      "to": "evaluate",
+      "label": "Actual labels"
+    },
+    {
+      "from": "evaluate",
+      "to": "results",
+      "label": "Summarize"
+    }
+  ]
+}

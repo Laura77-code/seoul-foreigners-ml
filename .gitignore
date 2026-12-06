@@ -32,3 +32,4 @@ figures/*
 build/
 dist/
 .build-temp/
+.archify/
